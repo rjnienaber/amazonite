@@ -31,12 +31,18 @@ module Amazonite::CloudWatch
     @[JSON::Field(key: "UpdatedAt", converter: Core::AWSEpochConverter)]
     property updated_at : Time | Nil
 
+    # Specifies whether enriched metrics include resource tag labels for the account. This parameter
+    # is omitted when enrichment is stopped.
+    @[JSON::Field(key: "EnableTagEnrichment")]
+    property enable_tag_enrichment : Bool | Nil
+
     def initialize(
       @status : OTelEnrichmentStatus,
       @include_filters : Array(OTelEnrichmentMetricSelector) | Nil = nil,
       @exclude_filters : Array(OTelEnrichmentMetricSelector) | Nil = nil,
       @created_at : Time | Nil = nil,
       @updated_at : Time | Nil = nil,
+      @enable_tag_enrichment : Bool | Nil = nil,
     )
     end
 
@@ -54,6 +60,6 @@ module Amazonite::CloudWatch
       end
     end
 
-    def_equals_and_hash(@status, @include_filters, @exclude_filters, @created_at, @updated_at)
+    def_equals_and_hash(@status, @include_filters, @exclude_filters, @created_at, @updated_at, @enable_tag_enrichment)
   end
 end

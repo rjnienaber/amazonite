@@ -21,9 +21,20 @@ module Amazonite::CloudWatch
     @[JSON::Field(key: "ExcludeFilters")]
     property exclude_filters : Array(OTelEnrichmentMetricSelector) | Nil
 
+    # Specifies whether enriched metrics include resource tag labels. If `true`, enriched metrics
+    # include resource tag labels. If `false`, they include resource ARN labels but no resource tag
+    # labels. If you omit this parameter, the default is `true`.
+    #
+    # When `EnableTagEnrichment` is `true`, enriched metrics that carry resource tag labels are
+    # charged at the OTel enrichment rate. For more information, see [Amazon CloudWatch
+    # Pricing](https://aws.amazon.com/cloudwatch/pricing/).
+    @[JSON::Field(key: "EnableTagEnrichment")]
+    property enable_tag_enrichment : Bool | Nil
+
     def initialize(
       @include_filters : Array(OTelEnrichmentMetricSelector) | Nil = nil,
       @exclude_filters : Array(OTelEnrichmentMetricSelector) | Nil = nil,
+      @enable_tag_enrichment : Bool | Nil = nil,
     )
     end
 
@@ -41,6 +52,6 @@ module Amazonite::CloudWatch
       end
     end
 
-    def_equals_and_hash(@include_filters, @exclude_filters)
+    def_equals_and_hash(@include_filters, @exclude_filters, @enable_tag_enrichment)
   end
 end

@@ -1196,17 +1196,20 @@ module Amazonite::CloudWatch
     # Services
     # resources](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/UsingResourceTagsForTelemetry.html)
     # in the account. Once enabled, metrics that contain a resource identifier dimension (for example,
-    # EC2 `CPUUtilization` with an `InstanceId` dimension) are enriched with resource ARN and resource
-    # tag labels and become queryable using PromQL.
+    # EC2 `CPUUtilization` with an `InstanceId` dimension) are enriched with resource ARN labels and,
+    # optionally, resource tag labels, and become queryable using PromQL.
     #
-    # Before calling this operation, you must enable resource tags on telemetry for your account. For
-    # more information, see [Enable resource tags on
+    # To include resource tag labels, you must also enable resource tags on telemetry for the account.
+    # For more information, see [Enable resource tags on
     # telemetry](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/EnableResourceTagsOnTelemetry.html).
+    # If `EnableTagEnrichment` is `false`, enrichment reads no resource tags, so it does not require
+    # resource tags on telemetry.
     #
     # Optionally, `IncludeFilters` and `ExcludeFilters` limit enrichment to a subset of the account's
-    # metrics. These filters are stored only when this operation starts enrichment. Calling
+    # metrics, and `EnableTagEnrichment` controls whether enriched metrics include resource tag
+    # labels. These settings are stored only when this operation starts enrichment. Calling
     # `StartOTelEnrichment` for an account where enrichment is already running has no effect and does
-    # not modify the filters that are applied. To change them, use
+    # not modify the filters or the tag enrichment setting that are applied. To change them, use
     # [UpdateOTelEnrichment](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_UpdateOTelEnrichment.html).
     def start_o_tel_enrichment(input : ACW::StartOTelEnrichmentInput) : Core::ParsedResponse(ACW::StartOTelEnrichmentOutput)
       Log.info { "performing 'StartOTelEnrichment' operation" }
