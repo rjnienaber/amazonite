@@ -34,6 +34,15 @@ module Amazonite::EC2
     # The type of secondary interface.
     property interface_type : SecondaryInterfaceType | Nil
 
+    # The IPv6 addresses associated with the secondary interface. This value is returned only for
+    # secondary interfaces in `virtual-edge` secondary networks. A secondary interface in an IPv6
+    # secondary subnet has only IPv6 addresses.
+    property ipv_6_addresses : Array(InstanceSecondaryInterfaceIpv6Address) | Nil
+
+    # The VLAN mode of the secondary interface. This value is returned only for secondary interfaces
+    # in `virtual-edge` secondary networks.
+    property vlan_mode : SecondaryInterfaceVlanMode | Nil
+
     def initialize(
       @attachment : InstanceSecondaryInterfaceAttachment | Nil = nil,
       @mac_address : String | Nil = nil,
@@ -45,6 +54,8 @@ module Amazonite::EC2
       @secondary_subnet_id : String | Nil = nil,
       @secondary_network_id : String | Nil = nil,
       @interface_type : SecondaryInterfaceType | Nil = nil,
+      @ipv_6_addresses : Array(InstanceSecondaryInterfaceIpv6Address) | Nil = nil,
+      @vlan_mode : SecondaryInterfaceVlanMode | Nil = nil,
     )
     end
 
@@ -90,6 +101,14 @@ module Amazonite::EC2
       if value = @interface_type
         params << {"#{prefix}InterfaceType", value.to_json_object_key}
       end
+
+      (@ipv_6_addresses || [] of InstanceSecondaryInterfaceIpv6Address).each_with_index(1) do |item, i|
+        params.concat(item.to_query_params("#{prefix}Ipv6AddressSet.#{i}."))
+      end
+
+      if value = @vlan_mode
+        params << {"#{prefix}VlanMode", value.to_json_object_key}
+      end
       params
     end
 
@@ -105,6 +124,8 @@ module Amazonite::EC2
         secondary_subnet_id: Core::XMLValue.string(node.xpath_node("*[local-name()='secondarySubnetId']")),
         secondary_network_id: Core::XMLValue.string(node.xpath_node("*[local-name()='secondaryNetworkId']")),
         interface_type: (n = node.xpath_node("*[local-name()='interfaceType']")) ? AEC::SecondaryInterfaceType.from_json_object_key?(n.content) : nil,
+        ipv_6_addresses: node.xpath_nodes("*[local-name()='ipv6AddressSet']/*[local-name()='item']").map { |n| InstanceSecondaryInterfaceIpv6Address.from_xml(n) },
+        vlan_mode: (n = node.xpath_node("*[local-name()='vlanMode']")) ? AEC::SecondaryInterfaceVlanMode.from_json_object_key?(n.content) : nil,
       )
     end
 
@@ -116,8 +137,12 @@ module Amazonite::EC2
       if value = @private_ip_addresses
         value.each(&.validate!)
       end
+
+      if value = @ipv_6_addresses
+        value.each(&.validate!)
+      end
     end
 
-    def_equals_and_hash(@attachment, @mac_address, @secondary_interface_id, @owner_id, @private_ip_addresses, @source_dest_check, @status, @secondary_subnet_id, @secondary_network_id, @interface_type)
+    def_equals_and_hash(@attachment, @mac_address, @secondary_interface_id, @owner_id, @private_ip_addresses, @source_dest_check, @status, @secondary_subnet_id, @secondary_network_id, @interface_type, @ipv_6_addresses, @vlan_mode)
   end
 end

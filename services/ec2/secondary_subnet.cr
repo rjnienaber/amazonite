@@ -37,6 +37,10 @@ module Amazonite::EC2
     # The tags assigned to the secondary subnet.
     property tags : Array(Tag) | Nil
 
+    # Information about the IPv6 CIDR blocks associated with the secondary subnet. This value is
+    # returned only for secondary subnets in `virtual-edge` secondary networks.
+    property ipv_6_cidr_block_associations : Array(SecondarySubnetIpv6CidrBlockAssociation) | Nil
+
     def initialize(
       @secondary_subnet_id : String | Nil = nil,
       @secondary_subnet_arn : String | Nil = nil,
@@ -49,6 +53,7 @@ module Amazonite::EC2
       @state : SecondarySubnetState | Nil = nil,
       @state_reason : String | Nil = nil,
       @tags : Array(Tag) | Nil = nil,
+      @ipv_6_cidr_block_associations : Array(SecondarySubnetIpv6CidrBlockAssociation) | Nil = nil,
     )
     end
 
@@ -98,6 +103,10 @@ module Amazonite::EC2
       (@tags || [] of Tag).each_with_index(1) do |item, i|
         params.concat(item.to_query_params("#{prefix}TagSet.#{i}."))
       end
+
+      (@ipv_6_cidr_block_associations || [] of SecondarySubnetIpv6CidrBlockAssociation).each_with_index(1) do |item, i|
+        params.concat(item.to_query_params("#{prefix}Ipv6CidrBlockAssociationSet.#{i}."))
+      end
       params
     end
 
@@ -114,6 +123,7 @@ module Amazonite::EC2
         state: (n = node.xpath_node("*[local-name()='state']")) ? AEC::SecondarySubnetState.from_json_object_key?(n.content) : nil,
         state_reason: Core::XMLValue.string(node.xpath_node("*[local-name()='stateReason']")),
         tags: node.xpath_nodes("*[local-name()='tagSet']/*[local-name()='item']").map { |n| Tag.from_xml(n) },
+        ipv_6_cidr_block_associations: node.xpath_nodes("*[local-name()='ipv6CidrBlockAssociationSet']/*[local-name()='item']").map { |n| SecondarySubnetIpv6CidrBlockAssociation.from_xml(n) },
       )
     end
 
@@ -125,8 +135,12 @@ module Amazonite::EC2
       if value = @tags
         value.each(&.validate!)
       end
+
+      if value = @ipv_6_cidr_block_associations
+        value.each(&.validate!)
+      end
     end
 
-    def_equals_and_hash(@secondary_subnet_id, @secondary_subnet_arn, @secondary_network_id, @secondary_network_type, @owner_id, @availability_zone_id, @availability_zone, @ipv_4_cidr_block_associations, @state, @state_reason, @tags)
+    def_equals_and_hash(@secondary_subnet_id, @secondary_subnet_arn, @secondary_network_id, @secondary_network_type, @owner_id, @availability_zone_id, @availability_zone, @ipv_4_cidr_block_associations, @state, @state_reason, @tags, @ipv_6_cidr_block_associations)
   end
 end

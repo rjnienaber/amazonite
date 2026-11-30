@@ -57,6 +57,9 @@ module Amazonite::CloudFormation
     # Only shown in responses when the request does not specify `TargetType` and `TargetId` filters.
     property hook_execution_target : String | Nil
 
+    # The category of the Hook, either `MANAGED` or `CUSTOM`.
+    property hook_category : HookCategory | Nil
+
     def initialize(
       @hook_result_id : String | Nil = nil,
       @invocation_point : HookInvocationPoint | Nil = nil,
@@ -71,6 +74,7 @@ module Amazonite::CloudFormation
       @target_id : String | Nil = nil,
       @type_arn : String | Nil = nil,
       @hook_execution_target : String | Nil = nil,
+      @hook_category : HookCategory | Nil = nil,
     )
     end
 
@@ -128,6 +132,10 @@ module Amazonite::CloudFormation
       if value = @hook_execution_target
         params << {"#{prefix}HookExecutionTarget", value}
       end
+
+      if value = @hook_category
+        params << {"#{prefix}HookCategory", value.to_json_object_key}
+      end
       params
     end
 
@@ -146,6 +154,7 @@ module Amazonite::CloudFormation
         target_id: Core::XMLValue.string(node.xpath_node("*[local-name()='TargetId']")),
         type_arn: Core::XMLValue.string(node.xpath_node("*[local-name()='TypeArn']")),
         hook_execution_target: Core::XMLValue.string(node.xpath_node("*[local-name()='HookExecutionTarget']")),
+        hook_category: (n = node.xpath_node("*[local-name()='HookCategory']")) ? ACF::HookCategory.from_json_object_key?(n.content) : nil,
       )
     end
 
@@ -197,6 +206,6 @@ module Amazonite::CloudFormation
       end
     end
 
-    def_equals_and_hash(@hook_result_id, @invocation_point, @failure_mode, @type_name, @type_version_id, @type_configuration_version_id, @status, @hook_status_reason, @invoked_at, @target_type, @target_id, @type_arn, @hook_execution_target)
+    def_equals_and_hash(@hook_result_id, @invocation_point, @failure_mode, @type_name, @type_version_id, @type_configuration_version_id, @status, @hook_status_reason, @invoked_at, @target_type, @target_id, @type_arn, @hook_execution_target, @hook_category)
   end
 end

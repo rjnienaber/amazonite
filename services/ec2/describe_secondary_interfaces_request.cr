@@ -7,45 +7,51 @@ module Amazonite::EC2
     # response is `DryRunOperation`. Otherwise, it is `UnauthorizedOperation`.
     property dry_run : Bool | Nil
 
-    # The filters.
+    # The filters. The following are the possible values:
     #
-    # - `attachment.attachment-id` - The ID of the secondary interface attachment.
+    # - `attachment.attachment-id` – The ID of the secondary interface attachment.
     #
-    # - `attachment.instance-id` - The ID of the instance to which the secondary interface is
+    # - `attachment.ena-queue-count` – The number of ENA queues for the secondary interface.
+    #
+    # - `attachment.instance-id` – The ID of the instance to which the secondary interface is
     # attached.
     #
-    # - `attachment.instance-owner-id` - The ID of the Amazon Web Services account that owns the
+    # - `attachment.instance-owner-id` – The ID of the Amazon Web Services account that owns the
     # instance to which the secondary interface is attached.
     #
-    # - `attachment.status` - The attachment status (`attaching` | `attached` | `detaching` |
+    # - `attachment.status` – The attachment status (`attaching` | `attached` | `detaching` |
     # `detached`).
     #
-    # - `private-ipv4-addresses.private-ip-address` - The private IPv4 address associated with the
+    # - `ipv6-addresses.ipv6-address` – An IPv6 address associated with the secondary interface.
+    #
+    # - `private-ipv4-addresses.private-ip-address` – The private IPv4 address associated with the
     # secondary interface.
     #
-    # - `owner-id` - The ID of the Amazon Web Services account that owns the secondary interface.
+    # - `owner-id` – The ID of the Amazon Web Services account that owns the secondary interface.
     #
-    # - `secondary-interface-arn` - The ARN of the secondary interface.
+    # - `secondary-interface-arn` – The ARN of the secondary interface.
     #
-    # - `secondary-interface-id` - The ID of the secondary interface.
+    # - `secondary-interface-id` – The ID of the secondary interface.
     #
-    # - `secondary-interface-type` - The type of secondary interface (`secondary`).
+    # - `secondary-interface-type` – The type of secondary interface (`secondary`).
     #
-    # - `secondary-network-id` - The ID of the secondary network.
+    # - `secondary-network-id` – The ID of the secondary network.
     #
-    # - `secondary-network-type` - The type of the secondary network (`rdma`).
+    # - `secondary-network-type` – The type of the secondary network (`rdma` | `virtual-edge`).
     #
-    # - `secondary-subnet-id` - The ID of the secondary subnet.
+    # - `secondary-subnet-id` – The ID of the secondary subnet.
     #
-    # - `status` - The status of the secondary interface (`available` | `in-use`).
+    # - `status` – The status of the secondary interface (`available` | `in-use`).
     #
     # - `tag`: - The key/value combination of a tag assigned to the resource. Use the tag key in the
     # filter name and the tag value as the filter value. For example, to find all resources that have
     # a tag with the key `Owner` and the value `TeamA`, specify `tag:Owner` for the filter name and
     # `TeamA` for the filter value.
     #
-    # - `tag-key` - The key of a tag assigned to the resource. Use this filter to find all resources
+    # - `tag-key` – The key of a tag assigned to the resource. Use this filter to find all resources
     # assigned a tag with a specific key, regardless of the tag value.
+    #
+    # - `vlan-mode` – The VLAN mode of the secondary interface (`access`).
     property filters : Array(Filter) | Nil
 
     # The maximum number of results to return with a single call. To retrieve the remaining results,

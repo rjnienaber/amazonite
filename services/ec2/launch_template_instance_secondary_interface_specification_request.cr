@@ -27,6 +27,25 @@ module Amazonite::EC2
     # The index of the network card.
     property network_card_index : Int32 | Nil
 
+    # The IPv6 addresses to assign to the secondary interface. When you launch an instance from the
+    # launch template, the same rules apply as for `Ipv6Addresses` in
+    # InstanceSecondaryInterfaceSpecificationRequest.
+    property ipv_6_addresses : Array(LaunchTemplateSecondaryInterfaceIpv6AddressRequest) | Nil
+
+    # The number of IPv6 addresses to assign to the secondary interface. When you launch an instance
+    # from the launch template, the same rules apply as for `Ipv6AddressCount` in
+    # InstanceSecondaryInterfaceSpecificationRequest.
+    property ipv_6_address_count : Int32 | Nil
+
+    # The number of ENA queues to create for the secondary interface. When you launch an instance from
+    # the launch template, the same rules apply as for `EnaQueueCount` in
+    # InstanceSecondaryInterfaceSpecificationRequest.
+    property ena_queue_count : Int32 | Nil
+
+    # The VLAN mode of the secondary interface. When you launch an instance from the launch template,
+    # the same rules apply as for `VlanMode` in InstanceSecondaryInterfaceSpecificationRequest.
+    property vlan_mode : SecondaryInterfaceVlanMode | Nil
+
     def initialize(
       @delete_on_termination : Bool | Nil = nil,
       @device_index : Int32 | Nil = nil,
@@ -35,6 +54,10 @@ module Amazonite::EC2
       @secondary_subnet_id : String | Nil = nil,
       @interface_type : SecondaryInterfaceType | Nil = nil,
       @network_card_index : Int32 | Nil = nil,
+      @ipv_6_addresses : Array(LaunchTemplateSecondaryInterfaceIpv6AddressRequest) | Nil = nil,
+      @ipv_6_address_count : Int32 | Nil = nil,
+      @ena_queue_count : Int32 | Nil = nil,
+      @vlan_mode : SecondaryInterfaceVlanMode | Nil = nil,
     )
     end
 
@@ -68,6 +91,22 @@ module Amazonite::EC2
       if value = @network_card_index
         params << {"#{prefix}NetworkCardIndex", value.to_s}
       end
+
+      (@ipv_6_addresses || [] of LaunchTemplateSecondaryInterfaceIpv6AddressRequest).each_with_index(1) do |item, i|
+        params.concat(item.to_query_params("#{prefix}Ipv6Address.#{i}."))
+      end
+
+      if value = @ipv_6_address_count
+        params << {"#{prefix}Ipv6AddressCount", value.to_s}
+      end
+
+      if value = @ena_queue_count
+        params << {"#{prefix}EnaQueueCount", value.to_s}
+      end
+
+      if value = @vlan_mode
+        params << {"#{prefix}VlanMode", value.to_json_object_key}
+      end
       params
     end
 
@@ -80,6 +119,10 @@ module Amazonite::EC2
         secondary_subnet_id: Core::XMLValue.string(node.xpath_node("*[local-name()='SecondarySubnetId']")),
         interface_type: (n = node.xpath_node("*[local-name()='InterfaceType']")) ? AEC::SecondaryInterfaceType.from_json_object_key?(n.content) : nil,
         network_card_index: Core::XMLValue.i32(node.xpath_node("*[local-name()='NetworkCardIndex']")),
+        ipv_6_addresses: node.xpath_nodes("*[local-name()='Ipv6Address']/*[local-name()='item']").map { |n| LaunchTemplateSecondaryInterfaceIpv6AddressRequest.from_xml(n) },
+        ipv_6_address_count: Core::XMLValue.i32(node.xpath_node("*[local-name()='Ipv6AddressCount']")),
+        ena_queue_count: Core::XMLValue.i32(node.xpath_node("*[local-name()='EnaQueueCount']")),
+        vlan_mode: (n = node.xpath_node("*[local-name()='VlanMode']")) ? AEC::SecondaryInterfaceVlanMode.from_json_object_key?(n.content) : nil,
       )
     end
 
@@ -87,8 +130,12 @@ module Amazonite::EC2
       if value = @private_ip_addresses
         value.each(&.validate!)
       end
+
+      if value = @ipv_6_addresses
+        value.each(&.validate!)
+      end
     end
 
-    def_equals_and_hash(@delete_on_termination, @device_index, @private_ip_addresses, @private_ip_address_count, @secondary_subnet_id, @interface_type, @network_card_index)
+    def_equals_and_hash(@delete_on_termination, @device_index, @private_ip_addresses, @private_ip_address_count, @secondary_subnet_id, @interface_type, @network_card_index, @ipv_6_addresses, @ipv_6_address_count, @ena_queue_count, @vlan_mode)
   end
 end

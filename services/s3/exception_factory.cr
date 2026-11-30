@@ -46,6 +46,9 @@ module Amazonite::S3
   class NoSuchKey < Core::ResponseException
   end
 
+  class NoSuchPart < Core::ResponseException
+  end
+
   class NoSuchUpload < Core::ResponseException
   end
 
@@ -82,6 +85,7 @@ module Amazonite::S3
       when "NoSuchAnnotation"               then NoSuchAnnotation.new(http, message, code)
       when "NoSuchBucket"                   then NoSuchBucket.new(http, message, code)
       when "NoSuchKey"                      then NoSuchKey.new(http, message, code)
+      when "NoSuchPart"                     then NoSuchPart.new(http, message, code)
       when "NoSuchUpload"                   then NoSuchUpload.new(http, message, code)
       when "NotFound"                       then NotFound.new(http, message, code)
       when "ObjectAlreadyInActiveTierError" then ObjectAlreadyInActiveTierError.new(http, message, code)

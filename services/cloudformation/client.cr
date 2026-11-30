@@ -1258,6 +1258,14 @@ module Amazonite::CloudFormation
     # - `TypeArn` and `Status`: Returns summaries for a specific Hook filtered by status.
     #
     # - `TargetId` and `TargetType`: Returns summaries for a specific Hook invocation target.
+    #
+    # - `HookCategory` only: Returns summaries for the specified category.
+    #
+    # - `HookCategory`, `TargetId`, and `TargetType` set to `CHANGE_SET`: Returns summaries for the
+    # specified category and change set.
+    #
+    # A response can contain no results and a `NextToken`. Continue calling with `NextToken` until no
+    # token is returned.
     def list_hook_results(input : ACF::ListHookResultsInput) : Core::ParsedResponse(ACF::ListHookResultsOutput)
       Log.info { "performing 'ListHookResults' operation" }
       input.validate! if config.validate_input?

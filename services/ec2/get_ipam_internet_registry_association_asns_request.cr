@@ -65,7 +65,7 @@ module Amazonite::EC2
 
     def validate! : Nil
       if value = @max_results
-        raise Core::ValidationError.new("MaxResults value must be >= 5") if value < 5
+        raise Core::ValidationError.new("MaxResults value must be >= 1") if value < 1
         raise Core::ValidationError.new("MaxResults value must be <= 1000") if value > 1000
       end
 

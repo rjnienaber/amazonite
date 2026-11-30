@@ -24,6 +24,10 @@ module Amazonite::EC2
     # The index of the network card.
     property network_card_index : Int32 | Nil
 
+    # The number of ENA queues for the secondary interface. This value is returned only for secondary
+    # interfaces in `virtual-edge` secondary networks.
+    property ena_queue_count : Int32 | Nil
+
     def initialize(
       @attach_time : Time | Nil = nil,
       @attachment_id : String | Nil = nil,
@@ -31,6 +35,7 @@ module Amazonite::EC2
       @device_index : Int32 | Nil = nil,
       @status : AttachmentStatus | Nil = nil,
       @network_card_index : Int32 | Nil = nil,
+      @ena_queue_count : Int32 | Nil = nil,
     )
     end
 
@@ -60,6 +65,10 @@ module Amazonite::EC2
       if value = @network_card_index
         params << {"#{prefix}NetworkCardIndex", value.to_s}
       end
+
+      if value = @ena_queue_count
+        params << {"#{prefix}EnaQueueCount", value.to_s}
+      end
       params
     end
 
@@ -71,12 +80,13 @@ module Amazonite::EC2
         device_index: Core::XMLValue.i32(node.xpath_node("*[local-name()='deviceIndex']")),
         status: (n = node.xpath_node("*[local-name()='status']")) ? AEC::AttachmentStatus.from_json_object_key?(n.content) : nil,
         network_card_index: Core::XMLValue.i32(node.xpath_node("*[local-name()='networkCardIndex']")),
+        ena_queue_count: Core::XMLValue.i32(node.xpath_node("*[local-name()='enaQueueCount']")),
       )
     end
 
     def validate! : Nil
     end
 
-    def_equals_and_hash(@attach_time, @attachment_id, @delete_on_termination, @device_index, @status, @network_card_index)
+    def_equals_and_hash(@attach_time, @attachment_id, @delete_on_termination, @device_index, @status, @network_card_index, @ena_queue_count)
   end
 end

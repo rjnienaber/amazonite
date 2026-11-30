@@ -49,6 +49,15 @@ module Amazonite::EC2
     # The tags assigned to the secondary interface.
     property tags : Array(Tag) | Nil
 
+    # The IPv6 addresses associated with the secondary interface. This value is returned only for
+    # secondary interfaces in `virtual-edge` secondary networks. A secondary interface in an IPv6
+    # secondary subnet has only IPv6 addresses.
+    property ipv_6_addresses : Array(SecondaryInterfaceIpv6Address) | Nil
+
+    # The VLAN mode of the secondary interface. This value is returned only for secondary interfaces
+    # in `virtual-edge` secondary networks.
+    property vlan_mode : SecondaryInterfaceVlanMode | Nil
+
     def initialize(
       @availability_zone : String | Nil = nil,
       @availability_zone_id : String | Nil = nil,
@@ -65,6 +74,8 @@ module Amazonite::EC2
       @source_dest_check : Bool | Nil = nil,
       @status : SecondaryInterfaceStatus | Nil = nil,
       @tags : Array(Tag) | Nil = nil,
+      @ipv_6_addresses : Array(SecondaryInterfaceIpv6Address) | Nil = nil,
+      @vlan_mode : SecondaryInterfaceVlanMode | Nil = nil,
     )
     end
 
@@ -130,6 +141,14 @@ module Amazonite::EC2
       (@tags || [] of Tag).each_with_index(1) do |item, i|
         params.concat(item.to_query_params("#{prefix}TagSet.#{i}."))
       end
+
+      (@ipv_6_addresses || [] of SecondaryInterfaceIpv6Address).each_with_index(1) do |item, i|
+        params.concat(item.to_query_params("#{prefix}Ipv6AddressSet.#{i}."))
+      end
+
+      if value = @vlan_mode
+        params << {"#{prefix}VlanMode", value.to_json_object_key}
+      end
       params
     end
 
@@ -150,6 +169,8 @@ module Amazonite::EC2
         source_dest_check: Core::XMLValue.bool(node.xpath_node("*[local-name()='sourceDestCheck']")),
         status: (n = node.xpath_node("*[local-name()='status']")) ? AEC::SecondaryInterfaceStatus.from_json_object_key?(n.content) : nil,
         tags: node.xpath_nodes("*[local-name()='tagSet']/*[local-name()='item']").map { |n| Tag.from_xml(n) },
+        ipv_6_addresses: node.xpath_nodes("*[local-name()='ipv6AddressSet']/*[local-name()='item']").map { |n| SecondaryInterfaceIpv6Address.from_xml(n) },
+        vlan_mode: (n = node.xpath_node("*[local-name()='vlanMode']")) ? AEC::SecondaryInterfaceVlanMode.from_json_object_key?(n.content) : nil,
       )
     end
 
@@ -165,8 +186,12 @@ module Amazonite::EC2
       if value = @tags
         value.each(&.validate!)
       end
+
+      if value = @ipv_6_addresses
+        value.each(&.validate!)
+      end
     end
 
-    def_equals_and_hash(@availability_zone, @availability_zone_id, @attachment, @mac_address, @owner_id, @private_ipv_4_addresses, @secondary_interface_id, @secondary_interface_arn, @secondary_interface_type, @secondary_subnet_id, @secondary_network_id, @secondary_network_type, @source_dest_check, @status, @tags)
+    def_equals_and_hash(@availability_zone, @availability_zone_id, @attachment, @mac_address, @owner_id, @private_ipv_4_addresses, @secondary_interface_id, @secondary_interface_arn, @secondary_interface_type, @secondary_subnet_id, @secondary_network_id, @secondary_network_type, @source_dest_check, @status, @tags, @ipv_6_addresses, @vlan_mode)
   end
 end

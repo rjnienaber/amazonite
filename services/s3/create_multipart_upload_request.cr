@@ -327,9 +327,14 @@ module Amazonite::S3
     # it is read. These processes are handled transparently by Amazon FSx.
     property server_side_encryption : ServerSideEncryption | Nil
 
-    # By default, Amazon S3 uses the STANDARD Storage Class to store newly created objects. The
-    # STANDARD storage class provides high durability and high availability. Depending on performance
-    # needs, you can specify a different Storage Class. For more information, see [Storage
+    # If you don't specify a storage class, Amazon S3 uses the bucket's default storage class, which
+    # is `STANDARD` unless you set a different default. For more information, see [Setting the default
+    # storage class for a
+    # bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-default-storage-class.html)
+    # in the *Amazon S3 User Guide*. A storage class that you specify on the request takes precedence
+    # over the bucket default. The STANDARD storage class provides high durability and high
+    # availability. Depending on performance needs, you can specify a different Storage Class. For
+    # more information, see [Storage
     # Classes](https://docs.aws.amazon.com/AmazonS3/latest/dev/storage-class-intro.html) in the
     # *Amazon S3 User Guide*.
     #

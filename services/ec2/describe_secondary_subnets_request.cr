@@ -7,28 +7,37 @@ module Amazonite::EC2
     # response is `DryRunOperation`. Otherwise, it is `UnauthorizedOperation`.
     property dry_run : Bool | Nil
 
-    # The filters.
+    # The filters. The following are the possible values:
     #
-    # - `ipv4-cidr-block-association.association-id` - The association ID for an IPv4 CIDR block
+    # - `ipv4-cidr-block-association.association-id` – The association ID for an IPv4 CIDR block
     # associated with the secondary subnet.
     #
-    # - `ipv4-cidr-block-association.cidr-block` - An IPv4 CIDR block associated with the secondary
+    # - `ipv4-cidr-block-association.cidr-block` – An IPv4 CIDR block associated with the secondary
     # subnet.
     #
-    # - `ipv4-cidr-block-association.state` - The state of an IPv4 CIDR block associated with the
+    # - `ipv4-cidr-block-association.state` – The state of an IPv4 CIDR block associated with the
     # secondary subnet.
     #
-    # - `owner-id` - The ID of the Amazon Web Services account that owns the secondary subnet.
+    # - `ipv6-cidr-block-association.association-id` – The association ID for an IPv6 CIDR block
+    # associated with the secondary subnet.
     #
-    # - `secondary-network-id` - The ID of the secondary network.
+    # - `ipv6-cidr-block-association.ipv6-cidr-block` – An IPv6 CIDR block associated with the
+    # secondary subnet.
     #
-    # - `secondary-network-type` - The type of the secondary network (`rdma`).
+    # - `ipv6-cidr-block-association.state` – The state of an IPv6 CIDR block associated with the
+    # secondary subnet.
     #
-    # - `secondary-subnet-id` - The ID of the secondary subnet.
+    # - `owner-id` – The ID of the Amazon Web Services account that owns the secondary subnet.
     #
-    # - `secondary-subnet-arn` - The ARN of the secondary subnet.
+    # - `secondary-network-id` – The ID of the secondary network.
     #
-    # - `state` - The state of the secondary subnet (`create-in-progress` | `create-complete` |
+    # - `secondary-network-type` – The type of the secondary network (`rdma` | `virtual-edge`).
+    #
+    # - `secondary-subnet-id` – The ID of the secondary subnet.
+    #
+    # - `secondary-subnet-arn` – The ARN of the secondary subnet.
+    #
+    # - `state` – The state of the secondary subnet (`create-in-progress` | `create-complete` |
     # `create-failed` | `delete-in-progress` | `delete-complete` | `delete-failed`).
     #
     # - `tag`: - The key/value combination of a tag assigned to the resource. Use the tag key in the
@@ -36,7 +45,7 @@ module Amazonite::EC2
     # a tag with the key `Owner` and the value `TeamA`, specify `tag:Owner` for the filter name and
     # `TeamA` for the filter value.
     #
-    # - `tag-key` - The key of a tag assigned to the resource. Use this filter to find all resources
+    # - `tag-key` – The key of a tag assigned to the resource. Use this filter to find all resources
     # assigned a tag with a specific key, regardless of the tag value.
     property filters : Array(Filter) | Nil
 

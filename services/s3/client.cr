@@ -2897,6 +2897,47 @@ module Amazonite::S3
       Core::ParsedResponse(AS::GetBucketCorsOutput).new(response, result)
     end
 
+    # This operation is not supported for directory buckets.
+    #
+    # Returns the default storage class of the general purpose bucket. Amazon S3 uses the default
+    # storage class for new objects that you write to the bucket without the `x-amz-storage-class`
+    # request header. If you haven't set a default storage class for the bucket, Amazon S3 returns
+    # `STANDARD`. For more information, see [Setting the default storage class for a
+    # bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-default-storage-class.html)
+    # in the *Amazon S3 User Guide*.
+    #
+    # To use this operation, you must have the `s3:GetBucketDefaultStorageClass` permission.
+    #
+    # The following operations are related to `GetBucketDefaultStorageClass`:
+    #
+    # -
+    # [PutBucketDefaultStorageClass](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketDefaultStorageClass.html)
+    #
+    # - [PutObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html)
+    #
+    # - [CopyObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html)
+    #
+    # -
+    # [CreateMultipartUpload](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateMultipartUpload.html)
+    def get_bucket_default_storage_class(input : AS::GetBucketDefaultStorageClassRequest) : Core::ParsedResponse(AS::GetBucketDefaultStorageClassOutput)
+      Log.info { "performing 'GetBucketDefaultStorageClass' operation" }
+      input.validate! if config.validate_input?
+      path = "/#{URI.encode_path_segment(input.bucket)}"
+      query = URI::Params.build do |form|
+        form.add("default-storage-class", "")
+      end
+      path = "#{path}?#{query}" unless query.empty?
+      headers = HTTP::Headers.new
+      if value = input.expected_bucket_owner
+        headers["x-amz-expected-bucket-owner"] = value
+      end
+      response = rest_request("GetBucketDefaultStorageClass", "GET", path, headers, nil, "application/xml")
+      result = AS::GetBucketDefaultStorageClassOutput.new(
+        default_storage_class_configuration: DefaultStorageClassConfiguration.from_xml(XML.parse(response.body).root.not_nil!),
+      )
+      Core::ParsedResponse(AS::GetBucketDefaultStorageClassOutput).new(response, result)
+    end
+
     # Returns the default encryption configuration for an Amazon S3 bucket. By default, all buckets
     # have a default encryption configuration that uses server-side encryption with Amazon S3 managed
     # keys (SSE-S3). This operation also returns the
@@ -4687,6 +4728,144 @@ module Amazonite::S3
       Core::ParsedResponse(AS::GetObjectTorrentOutput).new(response, result)
     end
 
+    # Retrieves a single part of an in-progress or completed multipart upload.
+    #
+    # Before retrieving any part corresponding to an upload ID, a multipart upload must be initiated
+    # (see
+    # [CreateMultipartUpload](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateMultipartUpload.html)).
+    # In response to the initiate request, S3 returns an upload ID, a unique identifier that must be
+    # included in the `GetPart` request.
+    #
+    # Part numbers can be any number from 1 to 10,000, inclusive. A part number uniquely identifies a
+    # part and also defines its position within the object being created.
+    #
+    # The `GetPart` request must specify the full key name for the object. To retrieve a specific
+    # range of bytes from a part, use the `Range` header to specify the byte range (for example,
+    # `bytes=0-9`).
+    #
+    # Both the virtual-hosted-style requests and the path-style requests are supported. For a virtual
+    # hosted-style request example, the object `photos/2006/February/sample.jpg` is specified as
+    # `/photos/2006/February/sample.jpg`. For a path-style request example, the object
+    # `photos/2006/February/sample.jpg` in the bucket named `examplebucket` is specified as
+    # `/examplebucket/photos/2006/February/sample.jpg`. For more information about request types, see
+    # [HTTP Host Header Bucket
+    # Specification](https://docs.aws.amazon.com/AmazonS3/latest/dev/VirtualHosting.html#VirtualHostingSpecifyBucket)
+    # in the *Amazon S3 User Guide*.
+    #
+    # Permissions **General purpose bucket permissions** - The `s3:GetObject` permission is required
+    # to use `GetPart` for unversioned objects or uploads. For versioned objects or uploads, the
+    # `s3:GetObjectVersion` permission is required instead. For all requests to in-progress multipart
+    # uploads, the `s3:GetIncompleteUpload` permission is also required. For more information, see
+    # [Specifying permissions in a
+    # policy](https://docs.aws.amazon.com/AmazonS3/latest/dev/using-with-s3-actions.html) in the
+    # *Amazon S3 User Guide*.
+    #
+    # Storage classes For completed multipart uploads, `GetPart` does not support retrieving a part
+    # from an object that is stored in the S3 Glacier Flexible Retrieval storage class, the S3 Glacier
+    # Deep Archive storage class, or the S3 Intelligent-Tiering storage class. Such requests will
+    # return an `InvalidObjectState` error. Restoring is not supported for `GetPart`. For more
+    # information about storage classes, see [Using Amazon S3 storage
+    # classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html) in the
+    # *Amazon S3 User Guide*.
+    #
+    # Encryption Encryption request headers, like `x-amz-server-side-encryption`, should not be sent
+    # for the `GetPart` requests, if your object uses server-side encryption with Amazon S3 managed
+    # encryption keys (SSE-S3), server-side encryption with Key Management Service (KMS) keys
+    # (SSE-KMS), or dual-layer server-side encryption with Amazon Web Services KMS keys (DSSE-KMS). If
+    # you include the header in your `GetPart` requests for the object that uses these types of keys,
+    # you’ll get an HTTP `400 Bad Request` error.
+    #
+    # Server-side encryption with customer-provided keys (SSE-C) is not supported for `GetPart`.
+    #
+    # `GetPart` is only supported for Amazon S3 general purpose buckets. It is not supported for
+    # [Amazon S3 on
+    # Outposts](https://docs.aws.amazon.com/AmazonS3/latest/userguide/S3onOutposts.html), [S3
+    # directory
+    # buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-overview.html),
+    # and [S3 Access
+    # Points](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html).
+    #
+    # `GetPart` is only supported for multipart uploads that were initiated after November 29, 2026,
+    # 00:00 UTC. `GetPart` is also not supported for multipart uploads completed with non-consecutive
+    # part numbers. Use
+    # [GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html) instead.
+    #
+    # The following operations are related to `GetPart`:
+    #
+    # -
+    # [CreateMultipartUpload](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateMultipartUpload.html)
+    #
+    # - [UploadPart](https://docs.aws.amazon.com/AmazonS3/latest/API/API_UploadPart.html)
+    #
+    # -
+    # [CompleteMultipartUpload](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CompleteMultipartUpload.html)
+    #
+    # -
+    # [AbortMultipartUpload](https://docs.aws.amazon.com/AmazonS3/latest/API/API_AbortMultipartUpload.html)
+    #
+    # - [ListParts](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListParts.html)
+    #
+    # -
+    # [ListMultipartUploads](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListMultipartUploads.html)
+    #
+    # You must URL encode any signed header values that contain spaces. For example, if your header
+    # value is `my file.txt`, containing two spaces after `my`, you must URL encode this value to
+    # `my%20%20file.txt`.
+    def get_part(input : AS::GetPartRequest) : Core::ParsedResponse(AS::GetPartOutput)
+      Log.info { "performing 'GetPart' operation" }
+      input.validate! if config.validate_input?
+      path = "/#{URI.encode_path_segment(input.bucket)}/#{URI.encode_path(input.key)}"
+      query = URI::Params.build do |form|
+        form.add("part", "")
+        if value = input.upload_id
+          form.add("uploadId", value)
+        end
+        if value = input.part_number.try(&.to_s)
+          form.add("partNumber", value)
+        end
+      end
+      path = "#{path}?#{query}" unless query.empty?
+      headers = HTTP::Headers.new
+      if value = input.range
+        headers["Range"] = value
+      end
+      if value = input.request_payer.try(&.to_json_object_key)
+        headers["x-amz-request-payer"] = value
+      end
+      if value = input.expected_bucket_owner
+        headers["x-amz-expected-bucket-owner"] = value
+      end
+      if value = input.checksum_mode.try(&.to_json_object_key)
+        headers["x-amz-checksum-mode"] = value
+      end
+      response = rest_request("GetPart", "GET", path, headers, nil, "application/xml")
+      result = AS::GetPartOutput.new(
+        accept_ranges: response.headers["accept-ranges"]?,
+        content_length: Core::HeaderValue.i64(response.headers["Content-Length"]?),
+        e_tag: response.headers["ETag"]?,
+        multipart_upload_status: response.headers["x-amz-multipart-upload-status"]?.try { |value| AS::MultipartUploadStatus.from_json_object_key?(value) },
+        checksum_crc32: response.headers["x-amz-checksum-crc32"]?,
+        checksum_crc32c: response.headers["x-amz-checksum-crc32c"]?,
+        checksum_crc64nvme: response.headers["x-amz-checksum-crc64nvme"]?,
+        checksum_sha1: response.headers["x-amz-checksum-sha1"]?,
+        checksum_sha256: response.headers["x-amz-checksum-sha256"]?,
+        checksum_sha512: response.headers["x-amz-checksum-sha512"]?,
+        checksum_md5: response.headers["x-amz-checksum-md5"]?,
+        checksum_xxhash64: response.headers["x-amz-checksum-xxhash64"]?,
+        checksum_xxhash3: response.headers["x-amz-checksum-xxhash3"]?,
+        checksum_xxhash128: response.headers["x-amz-checksum-xxhash128"]?,
+        version_id: response.headers["x-amz-version-id"]?,
+        content_range: response.headers["Content-Range"]?,
+        server_side_encryption: response.headers["x-amz-server-side-encryption"]?.try { |value| AS::ServerSideEncryption.from_json_object_key?(value) },
+        ssekms_key_id: response.headers["x-amz-server-side-encryption-aws-kms-key-id"]?,
+        bucket_key_enabled: Core::HeaderValue.bool(response.headers["x-amz-server-side-encryption-bucket-key-enabled"]?),
+        storage_class: response.headers["x-amz-storage-class"]?.try { |value| AS::StorageClass.from_json_object_key?(value) },
+        request_charged: response.headers["x-amz-request-charged"]?.try { |value| AS::RequestCharged.from_json_object_key?(value) },
+        body: response.body,
+      )
+      Core::ParsedResponse(AS::GetPartOutput).new(response, result)
+    end
+
     # This operation is not supported for directory buckets.
     #
     # Retrieves the `PublicAccessBlock` configuration for an Amazon S3 bucket. This operation returns
@@ -6440,6 +6619,55 @@ module Amazonite::S3
         headers["x-amz-expected-bucket-owner"] = value
       end
       response = rest_request("PutBucketCors", "PUT", path, headers, input.cors_configuration.try(&.to_xml("CORSConfiguration")), "application/xml")
+      Core::Response.new(response)
+    end
+
+    # This operation is not supported for directory buckets.
+    #
+    # Sets the default storage class of the general purpose bucket. Amazon S3 uses the default storage
+    # class for new objects that you write to the bucket without the `x-amz-storage-class` request
+    # header. A storage class that you specify on the write request takes precedence over the bucket
+    # default. For more information, see [Setting the default storage class for a
+    # bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-default-storage-class.html)
+    # in the *Amazon S3 User Guide*.
+    #
+    # Changing the default storage class applies only to objects that you write after you change it.
+    # Amazon S3 doesn't change the storage class of objects that are already in the bucket. There is
+    # no operation to delete the default storage class. To revert the bucket to its original default,
+    # set the storage class to `STANDARD`.
+    #
+    # To use this operation, you must have the `s3:PutBucketDefaultStorageClass` permission.
+    #
+    # The following operations are related to `PutBucketDefaultStorageClass`:
+    #
+    # -
+    # [GetBucketDefaultStorageClass](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetBucketDefaultStorageClass.html)
+    #
+    # - [PutObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html)
+    #
+    # - [CopyObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html)
+    #
+    # -
+    # [CreateMultipartUpload](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CreateMultipartUpload.html)
+    def put_bucket_default_storage_class(input : AS::PutBucketDefaultStorageClassRequest) : Core::Response
+      Log.info { "performing 'PutBucketDefaultStorageClass' operation" }
+      input.validate! if config.validate_input?
+      path = "/#{URI.encode_path_segment(input.bucket)}"
+      query = URI::Params.build do |form|
+        form.add("default-storage-class", "")
+      end
+      path = "#{path}?#{query}" unless query.empty?
+      headers = HTTP::Headers.new
+      if value = input.content_md5
+        headers["Content-MD5"] = value
+      end
+      if value = input.checksum_algorithm.try(&.to_json_object_key)
+        headers["x-amz-sdk-checksum-algorithm"] = value
+      end
+      if value = input.expected_bucket_owner
+        headers["x-amz-expected-bucket-owner"] = value
+      end
+      response = rest_request("PutBucketDefaultStorageClass", "PUT", path, headers, input.default_storage_class_configuration.try(&.to_xml("DefaultStorageClassConfiguration")), "application/xml")
       Core::Response.new(response)
     end
 

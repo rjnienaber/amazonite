@@ -6,6 +6,7 @@ module Amazonite::CloudFormation
     Activated
     ThirdParty
     AwsTypes
+    AwsManaged
 
     def self.to_json(e : Category, json : JSON::Builder) : Nil
       value = case e
@@ -13,6 +14,7 @@ module Amazonite::CloudFormation
               when ACF::Category::Activated  then "ACTIVATED"
               when ACF::Category::ThirdParty then "THIRD_PARTY"
               when ACF::Category::AwsTypes   then "AWS_TYPES"
+              when ACF::Category::AwsManaged then "AWS_MANAGED"
               else
                 raise Exception.new("unknown enum value for 'Category' when serializing to json: '#{e}'")
               end
@@ -26,6 +28,7 @@ module Amazonite::CloudFormation
       when "ACTIVATED"   then ACF::Category::Activated
       when "THIRD_PARTY" then ACF::Category::ThirdParty
       when "AWS_TYPES"   then ACF::Category::AwsTypes
+      when "AWS_MANAGED" then ACF::Category::AwsManaged
       else
         raise Exception.new("unknown enum value for 'Category' when deserializing from json: '#{value}'")
       end
@@ -37,6 +40,7 @@ module Amazonite::CloudFormation
       when ACF::Category::Activated  then "ACTIVATED"
       when ACF::Category::ThirdParty then "THIRD_PARTY"
       when ACF::Category::AwsTypes   then "AWS_TYPES"
+      when ACF::Category::AwsManaged then "AWS_MANAGED"
       else
         raise Exception.new("unknown enum value for 'Category' when serializing to json: '#{self}'")
       end
@@ -48,6 +52,7 @@ module Amazonite::CloudFormation
       when "ACTIVATED"   then ACF::Category::Activated
       when "THIRD_PARTY" then ACF::Category::ThirdParty
       when "AWS_TYPES"   then ACF::Category::AwsTypes
+      when "AWS_MANAGED" then ACF::Category::AwsManaged
       else
         nil
       end

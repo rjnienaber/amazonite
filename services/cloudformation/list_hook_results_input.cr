@@ -37,12 +37,22 @@ module Amazonite::CloudFormation
     # The token for the next set of items to return. (You received this token from a previous call.)
     property next_token : String | Nil
 
+    # Filters results by Hook category. Can be used alone or with a `CHANGE_SET` target. Can't be used
+    # with `TypeArn` or `Status`. Valid values are:
+    #
+    # MANAGED Results from Hooks managed by Amazon Web Services.
+    #
+    # CUSTOM Results from all other Hooks, including Amazon Web Services published Hooks that you
+    # activate.
+    property hook_category : HookCategory | Nil
+
     def initialize(
       @target_type : ListHookResultsTargetType | Nil = nil,
       @target_id : String | Nil = nil,
       @type_arn : String | Nil = nil,
       @status : HookStatus | Nil = nil,
       @next_token : String | Nil = nil,
+      @hook_category : HookCategory | Nil = nil,
     )
     end
 
@@ -68,6 +78,10 @@ module Amazonite::CloudFormation
       if value = @next_token
         params << {"#{prefix}NextToken", value}
       end
+
+      if value = @hook_category
+        params << {"#{prefix}HookCategory", value.to_json_object_key}
+      end
       params
     end
 
@@ -78,6 +92,7 @@ module Amazonite::CloudFormation
         type_arn: Core::XMLValue.string(node.xpath_node("*[local-name()='TypeArn']")),
         status: (n = node.xpath_node("*[local-name()='Status']")) ? ACF::HookStatus.from_json_object_key?(n.content) : nil,
         next_token: Core::XMLValue.string(node.xpath_node("*[local-name()='NextToken']")),
+        hook_category: (n = node.xpath_node("*[local-name()='HookCategory']")) ? ACF::HookCategory.from_json_object_key?(n.content) : nil,
       )
     end
 
@@ -100,6 +115,6 @@ module Amazonite::CloudFormation
       end
     end
 
-    def_equals_and_hash(@target_type, @target_id, @type_arn, @status, @next_token)
+    def_equals_and_hash(@target_type, @target_id, @type_arn, @status, @next_token, @hook_category)
   end
 end

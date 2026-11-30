@@ -115,7 +115,13 @@ module Amazonite::EC2
     CapacityReservationCancellationQuote
     ApplicationStatusCheck
     CapacityReservationModificationQuote
+    SecondaryNetworkAcl
+    SecondaryNetworkAclAssociation
     MetricCategory
+    VirtualEdgeNetworkGateway
+    VirtualEdgeNetworkGatewayRouteTable
+    VirtualEdgeNetworkGatewayRouteTableAssociation
+    VirtualEdgeNetworkRouteServerPeer
 
     def self.to_json(e : ResourceType, json : JSON::Builder) : Nil
       value = case e
@@ -232,7 +238,13 @@ module Amazonite::EC2
               when AEC::ResourceType::CapacityReservationCancellationQuote                   then "capacity-reservation-cancellation-quote"
               when AEC::ResourceType::ApplicationStatusCheck                                 then "application-status-check"
               when AEC::ResourceType::CapacityReservationModificationQuote                   then "capacity-reservation-modification-quote"
+              when AEC::ResourceType::SecondaryNetworkAcl                                    then "secondary-network-acl"
+              when AEC::ResourceType::SecondaryNetworkAclAssociation                         then "secondary-network-acl-association"
               when AEC::ResourceType::MetricCategory                                         then "metric-category"
+              when AEC::ResourceType::VirtualEdgeNetworkGateway                              then "virtual-edge-network-gateway"
+              when AEC::ResourceType::VirtualEdgeNetworkGatewayRouteTable                    then "virtual-edge-network-gateway-route-table"
+              when AEC::ResourceType::VirtualEdgeNetworkGatewayRouteTableAssociation         then "virtual-edge-network-gateway-route-table-association"
+              when AEC::ResourceType::VirtualEdgeNetworkRouteServerPeer                      then "virtual-edge-network-route-server-peer"
               else
                 raise Exception.new("unknown enum value for 'ResourceType' when serializing to json: '#{e}'")
               end
@@ -355,7 +367,13 @@ module Amazonite::EC2
       when "capacity-reservation-cancellation-quote"                       then AEC::ResourceType::CapacityReservationCancellationQuote
       when "application-status-check"                                      then AEC::ResourceType::ApplicationStatusCheck
       when "capacity-reservation-modification-quote"                       then AEC::ResourceType::CapacityReservationModificationQuote
+      when "secondary-network-acl"                                         then AEC::ResourceType::SecondaryNetworkAcl
+      when "secondary-network-acl-association"                             then AEC::ResourceType::SecondaryNetworkAclAssociation
       when "metric-category"                                               then AEC::ResourceType::MetricCategory
+      when "virtual-edge-network-gateway"                                  then AEC::ResourceType::VirtualEdgeNetworkGateway
+      when "virtual-edge-network-gateway-route-table"                      then AEC::ResourceType::VirtualEdgeNetworkGatewayRouteTable
+      when "virtual-edge-network-gateway-route-table-association"          then AEC::ResourceType::VirtualEdgeNetworkGatewayRouteTableAssociation
+      when "virtual-edge-network-route-server-peer"                        then AEC::ResourceType::VirtualEdgeNetworkRouteServerPeer
       else
         raise Exception.new("unknown enum value for 'ResourceType' when deserializing from json: '#{value}'")
       end
@@ -476,7 +494,13 @@ module Amazonite::EC2
       when AEC::ResourceType::CapacityReservationCancellationQuote                   then "capacity-reservation-cancellation-quote"
       when AEC::ResourceType::ApplicationStatusCheck                                 then "application-status-check"
       when AEC::ResourceType::CapacityReservationModificationQuote                   then "capacity-reservation-modification-quote"
+      when AEC::ResourceType::SecondaryNetworkAcl                                    then "secondary-network-acl"
+      when AEC::ResourceType::SecondaryNetworkAclAssociation                         then "secondary-network-acl-association"
       when AEC::ResourceType::MetricCategory                                         then "metric-category"
+      when AEC::ResourceType::VirtualEdgeNetworkGateway                              then "virtual-edge-network-gateway"
+      when AEC::ResourceType::VirtualEdgeNetworkGatewayRouteTable                    then "virtual-edge-network-gateway-route-table"
+      when AEC::ResourceType::VirtualEdgeNetworkGatewayRouteTableAssociation         then "virtual-edge-network-gateway-route-table-association"
+      when AEC::ResourceType::VirtualEdgeNetworkRouteServerPeer                      then "virtual-edge-network-route-server-peer"
       else
         raise Exception.new("unknown enum value for 'ResourceType' when serializing to json: '#{self}'")
       end
@@ -597,7 +621,13 @@ module Amazonite::EC2
       when "capacity-reservation-cancellation-quote"                       then AEC::ResourceType::CapacityReservationCancellationQuote
       when "application-status-check"                                      then AEC::ResourceType::ApplicationStatusCheck
       when "capacity-reservation-modification-quote"                       then AEC::ResourceType::CapacityReservationModificationQuote
+      when "secondary-network-acl"                                         then AEC::ResourceType::SecondaryNetworkAcl
+      when "secondary-network-acl-association"                             then AEC::ResourceType::SecondaryNetworkAclAssociation
       when "metric-category"                                               then AEC::ResourceType::MetricCategory
+      when "virtual-edge-network-gateway"                                  then AEC::ResourceType::VirtualEdgeNetworkGateway
+      when "virtual-edge-network-gateway-route-table"                      then AEC::ResourceType::VirtualEdgeNetworkGatewayRouteTable
+      when "virtual-edge-network-gateway-route-table-association"          then AEC::ResourceType::VirtualEdgeNetworkGatewayRouteTableAssociation
+      when "virtual-edge-network-route-server-peer"                        then AEC::ResourceType::VirtualEdgeNetworkRouteServerPeer
       else
         nil
       end

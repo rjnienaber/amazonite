@@ -115,6 +115,27 @@ module Amazonite::EC2
       Core::ParsedResponse(AEC::AcceptTransitGatewayPeeringAttachmentResult).new(response, result)
     end
 
+    # Accepts an SSE Connect attachment to a transit gateway. To use this operation, you must have
+    # ownership of the transit gateway and must have shared it with the SSE Connect owner using Amazon
+    # Web Services Resource Access Manager (Amazon Web Services RAM).
+    #
+    # The attachment must be in the `pendingAcceptance` state. To reject the attachment, use
+    # RejectTransitGatewaySseConnectAttachment.
+    def accept_transit_gateway_sse_connect_attachment(input : AEC::AcceptTransitGatewaySseConnectAttachmentRequest) : Core::ParsedResponse(AEC::AcceptTransitGatewaySseConnectAttachmentResult)
+      Log.info { "performing 'AcceptTransitGatewaySseConnectAttachment' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "AcceptTransitGatewaySseConnectAttachment")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("AcceptTransitGatewaySseConnectAttachment", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::AcceptTransitGatewaySseConnectAttachmentResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::AcceptTransitGatewaySseConnectAttachmentResult).new(response, result)
+    end
+
     # Accepts a request to attach a VPC to a transit gateway.
     #
     # The VPC attachment must be in the `pendingAcceptance` state. Use
@@ -3307,9 +3328,6 @@ module Amazonite::EC2
     end
 
     # Creates a secondary network.
-    #
-    # The allowed size for a secondary network CIDR block is between /28 netmask (16 IP addresses) and
-    # /12 netmask (1,048,576 IP addresses).
     def create_secondary_network(input : AEC::CreateSecondaryNetworkRequest) : Core::ParsedResponse(AEC::CreateSecondaryNetworkResult)
       Log.info { "performing 'CreateSecondaryNetwork' operation" }
       input.validate! if config.validate_input?
@@ -3325,15 +3343,82 @@ module Amazonite::EC2
       Core::ParsedResponse(AEC::CreateSecondaryNetworkResult).new(response, result)
     end
 
+    # Creates a secondary network ACL in a secondary network.
+    #
+    # A secondary network ACL provides stateless filtering of inbound and outbound traffic for the
+    # secondary subnets that it is associated with.
+    #
+    # A secondary network ACL doesn't filter traffic between instances in the same secondary subnet.
+    # Traffic that matches no entry is denied. This operation is supported only for `virtual-edge`
+    # secondary networks.
+    def create_secondary_network_acl(input : AEC::CreateSecondaryNetworkAclRequest) : Core::ParsedResponse(AEC::CreateSecondaryNetworkAclResult)
+      Log.info { "performing 'CreateSecondaryNetworkAcl' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "CreateSecondaryNetworkAcl")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("CreateSecondaryNetworkAcl", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::CreateSecondaryNetworkAclResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::CreateSecondaryNetworkAclResult).new(response, result)
+    end
+
+    # Associates a secondary network ACL with a secondary subnet. The secondary network ACL and the
+    # secondary subnet must belong to the same secondary network. The address family of the secondary
+    # network ACL must match the address family of the secondary subnet's CIDR block. This operation
+    # is supported only for secondary subnets in `virtual-edge` secondary networks.
+    def create_secondary_network_acl_association(input : AEC::CreateSecondaryNetworkAclAssociationRequest) : Core::ParsedResponse(AEC::CreateSecondaryNetworkAclAssociationResult)
+      Log.info { "performing 'CreateSecondaryNetworkAclAssociation' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "CreateSecondaryNetworkAclAssociation")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("CreateSecondaryNetworkAclAssociation", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::CreateSecondaryNetworkAclAssociationResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::CreateSecondaryNetworkAclAssociationResult).new(response, result)
+    end
+
+    # Creates one or more entries in a secondary network ACL.
+    #
+    # Each secondary network ACL has a set of numbered ingress entries and a separate set of numbered
+    # egress entries. When determining whether a packet is allowed in or out of a secondary subnet
+    # that is associated with the secondary network ACL, we process the entries in ascending order by
+    # rule number. Each entry must have a unique combination of direction and rule number in the
+    # secondary network ACL.
+    def create_secondary_network_acl_entries(input : AEC::CreateSecondaryNetworkAclEntriesRequest) : Core::ParsedResponse(AEC::CreateSecondaryNetworkAclEntriesResult)
+      Log.info { "performing 'CreateSecondaryNetworkAclEntries' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "CreateSecondaryNetworkAclEntries")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("CreateSecondaryNetworkAclEntries", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::CreateSecondaryNetworkAclEntriesResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::CreateSecondaryNetworkAclEntriesResult).new(response, result)
+    end
+
     # Creates a secondary subnet in a secondary network.
     #
     # A secondary subnet CIDR block must not overlap with the CIDR block of an existing secondary
     # subnet in the secondary network. After you create a secondary subnet, you can't change its CIDR
     # block.
     #
-    # The allowed size for a secondary subnet CIDR block is between /28 netmask (16 IP addresses) and
-    # /12 netmask (1,048,576 IP addresses). Amazon reserves the first four IP addresses and the last
-    # IP address in each secondary subnet for internal use.
+    # For an IPv4 CIDR block, the allowed size is between /28 netmask and /12 netmask. For an IPv6
+    # CIDR block, the allowed size is between /44 netmask and /64 netmask. Amazon Web Services
+    # reserves IP addresses in each secondary subnet for internal use. In an `rdma` secondary subnet,
+    # Amazon Web Services reserves the first four IP addresses and the last IP address. In a
+    # `virtual-edge` secondary subnet, Amazon Web Services reserves the first five IP addresses and
+    # the last IP address.
     def create_secondary_subnet(input : AEC::CreateSecondarySubnetRequest) : Core::ParsedResponse(AEC::CreateSecondarySubnetResult)
       Log.info { "performing 'CreateSecondarySubnet' operation" }
       input.validate! if config.validate_input?
@@ -4058,6 +4143,129 @@ module Amazonite::EC2
       result_node = XML.parse(response.body).root.not_nil!
       result = AEC::CreateVerifiedAccessTrustProviderResult.from_xml(result_node)
       Core::ParsedResponse(AEC::CreateVerifiedAccessTrustProviderResult).new(response, result)
+    end
+
+    # Creates a virtual edge network gateway in a secondary network.
+    #
+    # The secondary network must have the network type `virtual-edge`. The virtual edge network
+    # gateway is in the same Availability Zone as the secondary network.
+    def create_virtual_edge_network_gateway(input : AEC::CreateVirtualEdgeNetworkGatewayRequest) : Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkGatewayResult)
+      Log.info { "performing 'CreateVirtualEdgeNetworkGateway' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "CreateVirtualEdgeNetworkGateway")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("CreateVirtualEdgeNetworkGateway", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::CreateVirtualEdgeNetworkGatewayResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkGatewayResult).new(response, result)
+    end
+
+    # Creates an allowed advertisement for a virtual edge network gateway.
+    #
+    # An allowed advertisement specifies a CIDR block that the virtual edge network gateway is allowed
+    # to advertise, and where the CIDR block can be advertised.
+    #
+    # Specify one of the following combinations:
+    #
+    # - `IpamPoolId` and exactly one of `Ipv4CidrBlock` or `Ipv6CidrBlock`, to allow a CIDR block from
+    # an IPAM pool.
+    #
+    # - Exactly one of `Ipv4NetmaskLength` or `Ipv6NetmaskLength`, without `IpamPoolId` or a CIDR
+    # block, to have Amazon allocate a CIDR block of that size for you.
+    def create_virtual_edge_network_gateway_allowed_advertisement(input : AEC::CreateVirtualEdgeNetworkGatewayAllowedAdvertisementRequest) : Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkGatewayAllowedAdvertisementResult)
+      Log.info { "performing 'CreateVirtualEdgeNetworkGatewayAllowedAdvertisement' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "CreateVirtualEdgeNetworkGatewayAllowedAdvertisement")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("CreateVirtualEdgeNetworkGatewayAllowedAdvertisement", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::CreateVirtualEdgeNetworkGatewayAllowedAdvertisementResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkGatewayAllowedAdvertisementResult).new(response, result)
+    end
+
+    # Creates one or more static routes in a virtual edge network gateway route table.
+    #
+    # The request creates all of the specified routes or none of them. Each destination CIDR block
+    # must be unique in the request and must not already exist in the route table.
+    def create_virtual_edge_network_gateway_routes(input : AEC::CreateVirtualEdgeNetworkGatewayRoutesRequest) : Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkGatewayRoutesResult)
+      Log.info { "performing 'CreateVirtualEdgeNetworkGatewayRoutes' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "CreateVirtualEdgeNetworkGatewayRoutes")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("CreateVirtualEdgeNetworkGatewayRoutes", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::CreateVirtualEdgeNetworkGatewayRoutesResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkGatewayRoutesResult).new(response, result)
+    end
+
+    # Creates a route table for a virtual edge network gateway.
+    def create_virtual_edge_network_gateway_route_table(input : AEC::CreateVirtualEdgeNetworkGatewayRouteTableRequest) : Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkGatewayRouteTableResult)
+      Log.info { "performing 'CreateVirtualEdgeNetworkGatewayRouteTable' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "CreateVirtualEdgeNetworkGatewayRouteTable")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("CreateVirtualEdgeNetworkGatewayRouteTable", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::CreateVirtualEdgeNetworkGatewayRouteTableResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkGatewayRouteTableResult).new(response, result)
+    end
+
+    # Associates a virtual edge network gateway route table with a secondary subnet.
+    #
+    # The secondary subnet must be in the same secondary network as the route table. The address
+    # family of the route table must match the address family of the secondary subnet CIDR block.
+    def create_virtual_edge_network_gateway_route_table_association(input : AEC::CreateVirtualEdgeNetworkGatewayRouteTableAssociationRequest) : Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkGatewayRouteTableAssociationResult)
+      Log.info { "performing 'CreateVirtualEdgeNetworkGatewayRouteTableAssociation' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "CreateVirtualEdgeNetworkGatewayRouteTableAssociation")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("CreateVirtualEdgeNetworkGatewayRouteTableAssociation", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::CreateVirtualEdgeNetworkGatewayRouteTableAssociationResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkGatewayRouteTableAssociationResult).new(response, result)
+    end
+
+    # Creates a virtual edge network route server peer in a secondary subnet.
+    #
+    # A route server peer authorizes Border Gateway Protocol (BGP) sessions between a route server
+    # endpoint and your instances that run a BGP daemon in the secondary subnet.
+    #
+    # Each secondary subnet has two route server endpoints, `endpoint-1` and `endpoint-2`. Each route
+    # server peer connects to one endpoint, so for redundancy, create a route server peer for each
+    # endpoint with the same settings.
+    def create_virtual_edge_network_route_server_peer(input : AEC::CreateVirtualEdgeNetworkRouteServerPeerRequest) : Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkRouteServerPeerResult)
+      Log.info { "performing 'CreateVirtualEdgeNetworkRouteServerPeer' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "CreateVirtualEdgeNetworkRouteServerPeer")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("CreateVirtualEdgeNetworkRouteServerPeer", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::CreateVirtualEdgeNetworkRouteServerPeerResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::CreateVirtualEdgeNetworkRouteServerPeerResult).new(response, result)
     end
 
     # Creates an EBS volume that can be attached to an instance in the same Availability Zone.
@@ -5435,8 +5643,9 @@ module Amazonite::EC2
       Core::Response.new(response)
     end
 
-    # Deletes a secondary network. You must delete all secondary subnets in the secondary network
-    # before you can delete the secondary network.
+    # Deletes a secondary network. You must delete all secondary subnets, virtual edge network
+    # gateways, and secondary network ACLs in the secondary network before you can delete the
+    # secondary network.
     def delete_secondary_network(input : AEC::DeleteSecondaryNetworkRequest) : Core::ParsedResponse(AEC::DeleteSecondaryNetworkResult)
       Log.info { "performing 'DeleteSecondaryNetwork' operation" }
       input.validate! if config.validate_input?
@@ -5452,8 +5661,65 @@ module Amazonite::EC2
       Core::ParsedResponse(AEC::DeleteSecondaryNetworkResult).new(response, result)
     end
 
+    # Deletes a secondary network ACL. You must delete all associations for the secondary network ACL
+    # before you can delete it. You don't need to delete its entries first.
+    def delete_secondary_network_acl(input : AEC::DeleteSecondaryNetworkAclRequest) : Core::ParsedResponse(AEC::DeleteSecondaryNetworkAclResult)
+      Log.info { "performing 'DeleteSecondaryNetworkAcl' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DeleteSecondaryNetworkAcl")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DeleteSecondaryNetworkAcl", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DeleteSecondaryNetworkAclResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DeleteSecondaryNetworkAclResult).new(response, result)
+    end
+
+    # Deletes an association between a secondary network ACL and a secondary subnet.
+    #
+    # A secondary subnet that isn't associated with a secondary network ACL denies all inbound and
+    # outbound traffic.
+    def delete_secondary_network_acl_association(input : AEC::DeleteSecondaryNetworkAclAssociationRequest) : Core::ParsedResponse(AEC::DeleteSecondaryNetworkAclAssociationResult)
+      Log.info { "performing 'DeleteSecondaryNetworkAclAssociation' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DeleteSecondaryNetworkAclAssociation")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DeleteSecondaryNetworkAclAssociation", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DeleteSecondaryNetworkAclAssociationResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DeleteSecondaryNetworkAclAssociationResult).new(response, result)
+    end
+
+    # Deletes one or more entries from a secondary network ACL.
+    #
+    # You identify each entry by its direction and rule number.
+    def delete_secondary_network_acl_entries(input : AEC::DeleteSecondaryNetworkAclEntriesRequest) : Core::ParsedResponse(AEC::DeleteSecondaryNetworkAclEntriesResult)
+      Log.info { "performing 'DeleteSecondaryNetworkAclEntries' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DeleteSecondaryNetworkAclEntries")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DeleteSecondaryNetworkAclEntries", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DeleteSecondaryNetworkAclEntriesResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DeleteSecondaryNetworkAclEntriesResult).new(response, result)
+    end
+
     # Deletes a secondary subnet. A secondary subnet must not contain any secondary interfaces prior
     # to deletion.
+    #
+    # A `virtual-edge` secondary subnet also must not have a route table association, route server
+    # peers, or a secondary network ACL association prior to deletion.
     def delete_secondary_subnet(input : AEC::DeleteSecondarySubnetRequest) : Core::ParsedResponse(AEC::DeleteSecondarySubnetResult)
       Log.info { "performing 'DeleteSecondarySubnet' operation" }
       input.validate! if config.validate_input?
@@ -5974,6 +6240,114 @@ module Amazonite::EC2
       result_node = XML.parse(response.body).root.not_nil!
       result = AEC::DeleteVerifiedAccessTrustProviderResult.from_xml(result_node)
       Core::ParsedResponse(AEC::DeleteVerifiedAccessTrustProviderResult).new(response, result)
+    end
+
+    # Deletes a virtual edge network gateway. A virtual edge network gateway must not have any route
+    # tables or allowed advertisements prior to deletion.
+    def delete_virtual_edge_network_gateway(input : AEC::DeleteVirtualEdgeNetworkGatewayRequest) : Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkGatewayResult)
+      Log.info { "performing 'DeleteVirtualEdgeNetworkGateway' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DeleteVirtualEdgeNetworkGateway")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DeleteVirtualEdgeNetworkGateway", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DeleteVirtualEdgeNetworkGatewayResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkGatewayResult).new(response, result)
+    end
+
+    # Deletes an allowed advertisement from a virtual edge network gateway.
+    #
+    # An allowed advertisement is identified by the ID of the virtual edge network gateway and its
+    # CIDR block.
+    #
+    # An allowed advertisement must not be used by a secondary subnet, and must not cover an
+    # advertised route, prior to deletion.
+    def delete_virtual_edge_network_gateway_allowed_advertisement(input : AEC::DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementRequest) : Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementResult)
+      Log.info { "performing 'DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementResult).new(response, result)
+    end
+
+    # Deletes one or more static routes from a virtual edge network gateway route table.
+    #
+    # You identify each route by its destination CIDR block. Route deletions are atomic: either all of
+    # the specified routes are deleted or none of them are.
+    def delete_virtual_edge_network_gateway_routes(input : AEC::DeleteVirtualEdgeNetworkGatewayRoutesRequest) : Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkGatewayRoutesResult)
+      Log.info { "performing 'DeleteVirtualEdgeNetworkGatewayRoutes' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DeleteVirtualEdgeNetworkGatewayRoutes")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DeleteVirtualEdgeNetworkGatewayRoutes", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DeleteVirtualEdgeNetworkGatewayRoutesResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkGatewayRoutesResult).new(response, result)
+    end
+
+    # Deletes a virtual edge network gateway route table. A route table must not have any route table
+    # associations prior to deletion. You don't need to delete the routes in the route table first.
+    def delete_virtual_edge_network_gateway_route_table(input : AEC::DeleteVirtualEdgeNetworkGatewayRouteTableRequest) : Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkGatewayRouteTableResult)
+      Log.info { "performing 'DeleteVirtualEdgeNetworkGatewayRouteTable' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DeleteVirtualEdgeNetworkGatewayRouteTable")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DeleteVirtualEdgeNetworkGatewayRouteTable", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DeleteVirtualEdgeNetworkGatewayRouteTableResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkGatewayRouteTableResult).new(response, result)
+    end
+
+    # Deletes an association between a virtual edge network gateway route table and a secondary
+    # subnet.
+    def delete_virtual_edge_network_gateway_route_table_association(input : AEC::DeleteVirtualEdgeNetworkGatewayRouteTableAssociationRequest) : Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkGatewayRouteTableAssociationResult)
+      Log.info { "performing 'DeleteVirtualEdgeNetworkGatewayRouteTableAssociation' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DeleteVirtualEdgeNetworkGatewayRouteTableAssociation")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DeleteVirtualEdgeNetworkGatewayRouteTableAssociation", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DeleteVirtualEdgeNetworkGatewayRouteTableAssociationResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkGatewayRouteTableAssociationResult).new(response, result)
+    end
+
+    # Deletes a virtual edge network route server peer.
+    def delete_virtual_edge_network_route_server_peer(input : AEC::DeleteVirtualEdgeNetworkRouteServerPeerRequest) : Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkRouteServerPeerResult)
+      Log.info { "performing 'DeleteVirtualEdgeNetworkRouteServerPeer' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DeleteVirtualEdgeNetworkRouteServerPeer")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DeleteVirtualEdgeNetworkRouteServerPeer", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DeleteVirtualEdgeNetworkRouteServerPeerResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DeleteVirtualEdgeNetworkRouteServerPeerResult).new(response, result)
     end
 
     # Deletes the specified EBS volume. The volume must be in the `available` state (not attached to
@@ -9163,6 +9537,54 @@ module Amazonite::EC2
       Core::ParsedResponse(AEC::DescribeSecondaryInterfacesResult).new(response, result)
     end
 
+    # Describes one or more secondary network ACL associations.
+    def describe_secondary_network_acl_associations(input : AEC::DescribeSecondaryNetworkAclAssociationsRequest) : Core::ParsedResponse(AEC::DescribeSecondaryNetworkAclAssociationsResult)
+      Log.info { "performing 'DescribeSecondaryNetworkAclAssociations' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeSecondaryNetworkAclAssociations")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeSecondaryNetworkAclAssociations", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeSecondaryNetworkAclAssociationsResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeSecondaryNetworkAclAssociationsResult).new(response, result)
+    end
+
+    # Describes the entries in your secondary network ACLs.
+    def describe_secondary_network_acl_entries(input : AEC::DescribeSecondaryNetworkAclEntriesRequest) : Core::ParsedResponse(AEC::DescribeSecondaryNetworkAclEntriesResult)
+      Log.info { "performing 'DescribeSecondaryNetworkAclEntries' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeSecondaryNetworkAclEntries")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeSecondaryNetworkAclEntries", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeSecondaryNetworkAclEntriesResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeSecondaryNetworkAclEntriesResult).new(response, result)
+    end
+
+    # Describes one or more secondary network ACLs.
+    def describe_secondary_network_acls(input : AEC::DescribeSecondaryNetworkAclsRequest) : Core::ParsedResponse(AEC::DescribeSecondaryNetworkAclsResult)
+      Log.info { "performing 'DescribeSecondaryNetworkAcls' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeSecondaryNetworkAcls")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeSecondaryNetworkAcls", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeSecondaryNetworkAclsResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeSecondaryNetworkAclsResult).new(response, result)
+    end
+
     # Describes one or more secondary networks.
     def describe_secondary_networks(input : AEC::DescribeSecondaryNetworksRequest) : Core::ParsedResponse(AEC::DescribeSecondaryNetworksResult)
       Log.info { "performing 'DescribeSecondaryNetworks' operation" }
@@ -9967,6 +10389,152 @@ module Amazonite::EC2
       result_node = XML.parse(response.body).root.not_nil!
       result = AEC::DescribeVerifiedAccessTrustProvidersResult.from_xml(result_node)
       Core::ParsedResponse(AEC::DescribeVerifiedAccessTrustProvidersResult).new(response, result)
+    end
+
+    # Describes the allowed advertisements for your virtual edge network gateways.
+    def describe_virtual_edge_network_gateway_allowed_advertisements(input : AEC::DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsRequest) : Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsResult)
+      Log.info { "performing 'DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsResult).new(response, result)
+    end
+
+    # Describes the static routes in your virtual edge network gateway route tables.
+    #
+    # This operation returns only static routes. For more information about viewing all routes in a
+    # route table, including routes learned from route server peers, see
+    # DescribeVirtualEdgeNetworkGatewayRouteTableRib.
+    def describe_virtual_edge_network_gateway_routes(input : AEC::DescribeVirtualEdgeNetworkGatewayRoutesRequest) : Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayRoutesResult)
+      Log.info { "performing 'DescribeVirtualEdgeNetworkGatewayRoutes' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeVirtualEdgeNetworkGatewayRoutes")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeVirtualEdgeNetworkGatewayRoutes", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeVirtualEdgeNetworkGatewayRoutesResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayRoutesResult).new(response, result)
+    end
+
+    # Describes one or more virtual edge network gateway route table associations.
+    def describe_virtual_edge_network_gateway_route_table_associations(input : AEC::DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsRequest) : Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsResult)
+      Log.info { "performing 'DescribeVirtualEdgeNetworkGatewayRouteTableAssociations' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeVirtualEdgeNetworkGatewayRouteTableAssociations")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeVirtualEdgeNetworkGatewayRouteTableAssociations", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsResult).new(response, result)
+    end
+
+    # Describes the forwarding information base (FIB) of a virtual edge network gateway route table.
+    #
+    # The FIB contains the routes that are applied to traffic. For more information about viewing all
+    # candidate routes, including routes that are filtered out of the FIB, see
+    # DescribeVirtualEdgeNetworkGatewayRouteTableRib.
+    def describe_virtual_edge_network_gateway_route_table_fib(input : AEC::DescribeVirtualEdgeNetworkGatewayRouteTableFibRequest) : Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayRouteTableFibResult)
+      Log.info { "performing 'DescribeVirtualEdgeNetworkGatewayRouteTableFib' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeVirtualEdgeNetworkGatewayRouteTableFib")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeVirtualEdgeNetworkGatewayRouteTableFib", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeVirtualEdgeNetworkGatewayRouteTableFibResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayRouteTableFibResult).new(response, result)
+    end
+
+    # Describes the routing information base (RIB) of a virtual edge network gateway route table.
+    #
+    # The RIB contains all candidate routes for the route table, including static routes and routes
+    # learned from route server peers. For each route, `filtered` indicates whether the route is
+    # filtered out of the forwarding information base (FIB), and `filteredReason` indicates why. To
+    # view only the routes that are applied to traffic, use
+    # DescribeVirtualEdgeNetworkGatewayRouteTableFib.
+    def describe_virtual_edge_network_gateway_route_table_rib(input : AEC::DescribeVirtualEdgeNetworkGatewayRouteTableRibRequest) : Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayRouteTableRibResult)
+      Log.info { "performing 'DescribeVirtualEdgeNetworkGatewayRouteTableRib' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeVirtualEdgeNetworkGatewayRouteTableRib")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeVirtualEdgeNetworkGatewayRouteTableRib", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeVirtualEdgeNetworkGatewayRouteTableRibResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayRouteTableRibResult).new(response, result)
+    end
+
+    # Describes one or more virtual edge network gateway route tables.
+    #
+    # To view the routes in a route table, use DescribeVirtualEdgeNetworkGatewayRoutes,
+    # DescribeVirtualEdgeNetworkGatewayRouteTableRib, or
+    # DescribeVirtualEdgeNetworkGatewayRouteTableFib.
+    def describe_virtual_edge_network_gateway_route_tables(input : AEC::DescribeVirtualEdgeNetworkGatewayRouteTablesRequest) : Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayRouteTablesResult)
+      Log.info { "performing 'DescribeVirtualEdgeNetworkGatewayRouteTables' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeVirtualEdgeNetworkGatewayRouteTables")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeVirtualEdgeNetworkGatewayRouteTables", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeVirtualEdgeNetworkGatewayRouteTablesResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewayRouteTablesResult).new(response, result)
+    end
+
+    # Describes one or more virtual edge network gateways.
+    def describe_virtual_edge_network_gateways(input : AEC::DescribeVirtualEdgeNetworkGatewaysRequest) : Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewaysResult)
+      Log.info { "performing 'DescribeVirtualEdgeNetworkGateways' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeVirtualEdgeNetworkGateways")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeVirtualEdgeNetworkGateways", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeVirtualEdgeNetworkGatewaysResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkGatewaysResult).new(response, result)
+    end
+
+    # Describes one or more virtual edge network route server peers.
+    def describe_virtual_edge_network_route_server_peers(input : AEC::DescribeVirtualEdgeNetworkRouteServerPeersRequest) : Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkRouteServerPeersResult)
+      Log.info { "performing 'DescribeVirtualEdgeNetworkRouteServerPeers' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DescribeVirtualEdgeNetworkRouteServerPeers")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DescribeVirtualEdgeNetworkRouteServerPeers", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DescribeVirtualEdgeNetworkRouteServerPeersResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DescribeVirtualEdgeNetworkRouteServerPeersResult).new(response, result)
     end
 
     # Describes the specified attribute of the specified volume. You can specify only one attribute at
@@ -16513,6 +17081,27 @@ module Amazonite::EC2
       result_node = XML.parse(response.body).root.not_nil!
       result = AEC::RejectTransitGatewayPeeringAttachmentResult.from_xml(result_node)
       Core::ParsedResponse(AEC::RejectTransitGatewayPeeringAttachmentResult).new(response, result)
+    end
+
+    # Rejects an SSE Connect attachment to a transit gateway. To use this operation, you must have
+    # ownership of the transit gateway and must have shared it with the SSE Connect owner using Amazon
+    # Web Services Resource Access Manager (Amazon Web Services RAM).
+    #
+    # The attachment must be in the `pendingAcceptance` state. To accept the attachment, use
+    # AcceptTransitGatewaySseConnectAttachment.
+    def reject_transit_gateway_sse_connect_attachment(input : AEC::RejectTransitGatewaySseConnectAttachmentRequest) : Core::ParsedResponse(AEC::RejectTransitGatewaySseConnectAttachmentResult)
+      Log.info { "performing 'RejectTransitGatewaySseConnectAttachment' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "RejectTransitGatewaySseConnectAttachment")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("RejectTransitGatewaySseConnectAttachment", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::RejectTransitGatewaySseConnectAttachmentResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::RejectTransitGatewaySseConnectAttachmentResult).new(response, result)
     end
 
     # Rejects a request to attach a VPC to a transit gateway.

@@ -11,6 +11,7 @@ module Amazonite::EC2
     TgwPeering
     NetworkFunction
     ClientVpn
+    SseConnect
 
     def self.to_json(e : TransitGatewayAttachmentResourceType, json : JSON::Builder) : Nil
       value = case e
@@ -23,6 +24,7 @@ module Amazonite::EC2
               when AEC::TransitGatewayAttachmentResourceType::TgwPeering           then "tgw-peering"
               when AEC::TransitGatewayAttachmentResourceType::NetworkFunction      then "network-function"
               when AEC::TransitGatewayAttachmentResourceType::ClientVpn            then "client-vpn"
+              when AEC::TransitGatewayAttachmentResourceType::SseConnect           then "sse-connect"
               else
                 raise Exception.new("unknown enum value for 'TransitGatewayAttachmentResourceType' when serializing to json: '#{e}'")
               end
@@ -41,6 +43,7 @@ module Amazonite::EC2
       when "tgw-peering"            then AEC::TransitGatewayAttachmentResourceType::TgwPeering
       when "network-function"       then AEC::TransitGatewayAttachmentResourceType::NetworkFunction
       when "client-vpn"             then AEC::TransitGatewayAttachmentResourceType::ClientVpn
+      when "sse-connect"            then AEC::TransitGatewayAttachmentResourceType::SseConnect
       else
         raise Exception.new("unknown enum value for 'TransitGatewayAttachmentResourceType' when deserializing from json: '#{value}'")
       end
@@ -57,6 +60,7 @@ module Amazonite::EC2
       when AEC::TransitGatewayAttachmentResourceType::TgwPeering           then "tgw-peering"
       when AEC::TransitGatewayAttachmentResourceType::NetworkFunction      then "network-function"
       when AEC::TransitGatewayAttachmentResourceType::ClientVpn            then "client-vpn"
+      when AEC::TransitGatewayAttachmentResourceType::SseConnect           then "sse-connect"
       else
         raise Exception.new("unknown enum value for 'TransitGatewayAttachmentResourceType' when serializing to json: '#{self}'")
       end
@@ -73,6 +77,7 @@ module Amazonite::EC2
       when "tgw-peering"            then AEC::TransitGatewayAttachmentResourceType::TgwPeering
       when "network-function"       then AEC::TransitGatewayAttachmentResourceType::NetworkFunction
       when "client-vpn"             then AEC::TransitGatewayAttachmentResourceType::ClientVpn
+      when "sse-connect"            then AEC::TransitGatewayAttachmentResourceType::SseConnect
       else
         nil
       end
