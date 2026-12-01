@@ -76,6 +76,9 @@ module Amazonite::Iam
   class OpenIdIdpCommunicationErrorException < Core::ResponseException
   end
 
+  class OrganizationLevelResourcesExistException < Core::ResponseException
+  end
+
   class OrganizationNotFoundException < Core::ResponseException
   end
 
@@ -143,6 +146,7 @@ module Amazonite::Iam
       when "NameConflict"                                          then NameConflictException.new(http, message, code)
       when "NoSuchEntity"                                          then NoSuchEntityException.new(http, message, code)
       when "OpenIdIdpCommunicationError"                           then OpenIdIdpCommunicationErrorException.new(http, message, code)
+      when "OrganizationLevelResourcesExistException"              then OrganizationLevelResourcesExistException.new(http, message, code)
       when "OrganizationNotFoundException"                         then OrganizationNotFoundException.new(http, message, code)
       when "OrganizationNotInAllFeaturesModeException"             then OrganizationNotInAllFeaturesModeException.new(http, message, code)
       when "PasswordPolicyViolation"                               then PasswordPolicyViolationException.new(http, message, code)

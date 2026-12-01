@@ -11,6 +11,11 @@ module Amazonite::Sts
     # passing tags as request parameters to the `GetWebIdentityToken` API. The token is signed using
     # the specified signing algorithm and can be verified using the verification keys available at the
     # issuer's JWKS endpoint.
+    #
+    # If you set `TokenType` to `JWT_SVID`, the token is a SPIFFE JWT-SVID instead. A JWT-SVID
+    # contains only the `sub` (the SPIFFE ID of the workload), `aud`, `iss`, `iat`, `exp`, and `jti`
+    # claims. You can verify it through OIDC discovery from its `iss` claim, or with the trust bundle
+    # that `GetTrustBundles` returns.
     property web_identity_token : String | Nil
 
     # The date and time when the web identity token expires, in UTC. The expiration is determined by

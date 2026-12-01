@@ -3,7 +3,7 @@ private alias Core = Amazonite::Core
 
 module Amazonite::EC2
   class CreateVolumeRequest
-    # The ID of the Availability Zone in which to create the volume. For example, `us-east-1a`.
+    # The name of the Availability Zone in which to create the volume. For example, `us-east-1a`.
     #
     # Either `AvailabilityZone` or `AvailabilityZoneId` must be specified, but not both.
     property availability_zone : String | Nil
@@ -25,16 +25,21 @@ module Amazonite::EC2
     # types](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption-requirements.html#ebs-encryption_supported_instances).
     property encrypted : Bool | Nil
 
-    # The number of I/O operations per second (IOPS) to provision for the volume. Required for `io1`
-    # and `io2` volumes. Optional for `gp3` volumes. Omit for all other volume types.
+    # The number of I/O operations per second (IOPS) to provision for the volume. Required for `io1`,
+    # `io2`, and `io2a` volumes. Optional for `gp3` and `gp3a` volumes. Omit for all other volume
+    # types.
     #
     # Valid ranges:
     #
     # - gp3: `3,000 `(*default*)` - 80,000` IOPS
     #
+    # - gp3a: `1,000 - 80,000` IOPS. Default: `3,000`
+    #
     # - io1: `100 - 64,000` IOPS
     #
     # - io2: `100 - 256,000` IOPS
+    #
+    # - io2a: `100 - 256,000` IOPS
     #
     # [ Instances built on the Nitro
     # System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) can
@@ -77,9 +82,13 @@ module Amazonite::EC2
     #
     # - gp3: `1 - 65,536` GiB
     #
+    # - gp3a: `1 - 65,536` GiB
+    #
     # - io1: `4 - 16,384` GiB
     #
     # - io2: `4 - 65,536` GiB
+    #
+    # - io2a: `4 - 65,536` GiB
     #
     # - st1 and sc1: `125 - 16,384` GiB
     #
@@ -94,7 +103,11 @@ module Amazonite::EC2
     #
     # - General Purpose SSD: `gp2` | `gp3`
     #
+    # - General Purpose Adaptive SSD: `gp3a`
+    #
     # - Provisioned IOPS SSD: `io1` | `io2`
+    #
+    # - Provisioned IOPS Adaptive SSD: `io2a`
     #
     # - Throughput Optimized HDD: `st1`
     #
@@ -117,14 +130,14 @@ module Amazonite::EC2
     # Indicates whether to enable Amazon EBS Multi-Attach. If you enable Multi-Attach, you can attach
     # the volume to up to 16 [Instances built on the Nitro
     # System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html) in the
-    # same Availability Zone. This parameter is supported with `io1` and `io2` volumes only. For more
-    # information, see [ Amazon EBS
+    # same Availability Zone. This parameter is supported with `io1`, `io2`, and `io2a` volumes only.
+    # For more information, see [ Amazon EBS
     # Multi-Attach](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volumes-multi.html) in the
     # *Amazon EBS User Guide*.
     property multi_attach_enabled : Bool | Nil
 
-    # The throughput to provision for the volume, in MiB/s. Supported for `gp3` volumes only. Omit for
-    # all other volume types.
+    # The throughput to provision for the volume, in MiB/s. Supported for `gp3` and `gp3a` volumes
+    # only. Omit for all other volume types.
     #
     # Valid Range: `125 - 2000` MiB/s
     property throughput : Int32 | Nil
@@ -159,6 +172,29 @@ module Amazonite::EC2
     # Reserved for internal use.
     property operator : OperatorRequest | Nil
 
+    # The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone
+    # volume, specify the configuration type and the standby Availability Zone.
+    property multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfigurationRequest | Nil
+
+    # Specifies whether the volume reports TRIM support to the operating system when the volume is
+    # attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an
+    # EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To
+    # check whether an attached volume is reporting TRIM support, use `TrimState` in the attachments
+    # of the volume using `DescribeVolumes`. Volumes created from a snapshot don't inherit the source
+    # volume's setting. For more information, see [Amazon EBS
+    # TRIM](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html) in the *Amazon EBS User
+    # Guide*.
+    #
+    # If you omit this parameter, the default is `enabled` for `gp3a` and `io2a` volumes, and
+    # `disabled` for `gp2`, `gp3`, `io1`, `io2`, `sc1`, and `st1` volumes.
+    #
+    # Valid values:
+    #
+    # - `enabled`: The volume reports TRIM support to the operating system.
+    #
+    # - `disabled`: The volume does not report TRIM support to the operating system.
+    property trim_on_attach : TrimOnAttach | Nil
+
     # Checks whether you have the required permissions for the action, without actually making the
     # request, and provides an error response. If you have the required permissions, the error
     # response is `DryRunOperation`. Otherwise, it is `UnauthorizedOperation`.
@@ -180,6 +216,8 @@ module Amazonite::EC2
       @client_token : String | Nil = nil,
       @volume_initialization_rate : Int32 | Nil = nil,
       @operator : OperatorRequest | Nil = nil,
+      @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfigurationRequest | Nil = nil,
+      @trim_on_attach : TrimOnAttach | Nil = nil,
       @dry_run : Bool | Nil = nil,
     )
     end
@@ -247,6 +285,14 @@ module Amazonite::EC2
         params.concat(value.to_query_params("#{prefix}Operator."))
       end
 
+      if value = @multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}MultiAvailabilityZoneConfiguration."))
+      end
+
+      if value = @trim_on_attach
+        params << {"#{prefix}TrimOnAttach", value.to_json_object_key}
+      end
+
       if value = @dry_run
         params << {"#{prefix}DryRun", Core::QueryValue.bool(value)}
       end
@@ -270,6 +316,8 @@ module Amazonite::EC2
         client_token: Core::XMLValue.string(node.xpath_node("*[local-name()='ClientToken']")),
         volume_initialization_rate: Core::XMLValue.i32(node.xpath_node("*[local-name()='VolumeInitializationRate']")),
         operator: node.xpath_node("*[local-name()='Operator']").try { |n| OperatorRequest.from_xml(n) },
+        multi_availability_zone_configuration: node.xpath_node("*[local-name()='MultiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfigurationRequest.from_xml(n) },
+        trim_on_attach: (n = node.xpath_node("*[local-name()='TrimOnAttach']")) ? AEC::TrimOnAttach.from_json_object_key?(n.content) : nil,
         dry_run: Core::XMLValue.bool(node.xpath_node("*[local-name()='dryRun']")),
       )
     end
@@ -282,8 +330,12 @@ module Amazonite::EC2
       if value = @operator
         value.validate!
       end
+
+      if value = @multi_availability_zone_configuration
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@availability_zone, @availability_zone_id, @encrypted, @iops, @kms_key_id, @outpost_arn, @size, @snapshot_id, @volume_type, @tag_specifications, @multi_attach_enabled, @throughput, @client_token, @volume_initialization_rate, @operator, @dry_run)
+    def_equals_and_hash(@availability_zone, @availability_zone_id, @encrypted, @iops, @kms_key_id, @outpost_arn, @size, @snapshot_id, @volume_type, @tag_specifications, @multi_attach_enabled, @throughput, @client_token, @volume_initialization_rate, @operator, @multi_availability_zone_configuration, @trim_on_attach, @dry_run)
   end
 end

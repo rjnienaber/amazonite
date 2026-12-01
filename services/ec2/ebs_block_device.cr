@@ -10,25 +10,30 @@ module Amazonite::EC2
     # in the *Amazon EC2 User Guide*.
     property delete_on_termination : Bool | Nil
 
-    # The number of I/O operations per second (IOPS). For `gp3`, `io1`, and `io2` volumes, this
-    # represents the number of IOPS that are provisioned for the volume. For `gp2` volumes, this
-    # represents the baseline performance of the volume and the rate at which the volume accumulates
-    # I/O credits for bursting.
+    # The number of I/O operations per second (IOPS). For `gp3`, `gp3a`, `io1`, `io2`, and `io2a`
+    # volumes, this represents the number of IOPS that are provisioned for the volume. For `gp2`
+    # volumes, this represents the baseline performance of the volume and the rate at which the volume
+    # accumulates I/O credits for bursting.
     #
     # The following are the supported values for each volume type:
     #
     # - `gp3`: 3,000 - 80,000 IOPS
     #
+    # - `gp3a`: 1,000 - 80,000 IOPS
+    #
     # - `io1`: 100 - 64,000 IOPS
     #
     # - `io2`: 100 - 256,000 IOPS
     #
-    # For `io2` volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro
+    # - `io2a`: 100 - 256,000 IOPS
+    #
+    # For `io2` and `io2a` volumes, you can achieve up to 256,000 IOPS on [instances built on the
+    # Nitro
     # System](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#ec2-nitro-instances).
     # On other instances, you can achieve performance up to 32,000 IOPS.
     #
-    # This parameter is required for `io1` and `io2` volumes. The default for `gp3` volumes is 3,000
-    # IOPS.
+    # This parameter is required for `io1`, `io2`, and `io2a` volumes. The default for `gp3` and
+    # `gp3a` volumes is 3,000 IOPS.
     property iops : Int32 | Nil
 
     # The ID of the snapshot.
@@ -44,9 +49,13 @@ module Amazonite::EC2
     #
     # - `gp3`: 1 - 65,536 GiB
     #
+    # - `gp3a`: 1 - 65,536 GiB
+    #
     # - `io1`: 4 - 16,384 GiB
     #
     # - `io2`: 4 - 65,536 GiB
+    #
+    # - `io2a`: 4 - 65,536 GiB
     #
     # - `st1` and `sc1`: 125 - 16,384 GiB
     #
@@ -70,7 +79,7 @@ module Amazonite::EC2
 
     # The throughput that the volume supports, in MiB/s.
     #
-    # This parameter is valid only for `gp3` volumes.
+    # This parameter is valid only for `gp3` and `gp3a` volumes.
     #
     # Valid Range: Minimum value of 125. Maximum value of 2,000.
     property throughput : Int32 | Nil
@@ -95,6 +104,10 @@ module Amazonite::EC2
     # and
     # [RunInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RunInstances.html).
     property availability_zone : String | Nil
+
+    # The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone
+    # volume, specify the configuration type and the standby Availability Zone.
+    property multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil
 
     # Indicates whether the encryption state of an EBS volume is changed while being restored from a
     # backing snapshot. The effect of setting the encryption state to `true` depends on the volume
@@ -186,6 +199,7 @@ module Amazonite::EC2
       @throughput : Int32 | Nil = nil,
       @outpost_arn : String | Nil = nil,
       @availability_zone : String | Nil = nil,
+      @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil = nil,
       @encrypted : Bool | Nil = nil,
       @volume_initialization_rate : Int32 | Nil = nil,
       @availability_zone_id : String | Nil = nil,
@@ -232,6 +246,10 @@ module Amazonite::EC2
         params << {"#{prefix}AvailabilityZone", value}
       end
 
+      if value = @multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}MultiAvailabilityZoneConfiguration."))
+      end
+
       if value = @encrypted
         params << {"#{prefix}Encrypted", Core::QueryValue.bool(value)}
       end
@@ -261,6 +279,7 @@ module Amazonite::EC2
         throughput: Core::XMLValue.i32(node.xpath_node("*[local-name()='throughput']")),
         outpost_arn: Core::XMLValue.string(node.xpath_node("*[local-name()='outpostArn']")),
         availability_zone: Core::XMLValue.string(node.xpath_node("*[local-name()='availabilityZone']")),
+        multi_availability_zone_configuration: node.xpath_node("*[local-name()='multiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfiguration.from_xml(n) },
         encrypted: Core::XMLValue.bool(node.xpath_node("*[local-name()='encrypted']")),
         volume_initialization_rate: Core::XMLValue.i32(node.xpath_node("*[local-name()='VolumeInitializationRate']")),
         availability_zone_id: Core::XMLValue.string(node.xpath_node("*[local-name()='AvailabilityZoneId']")),
@@ -269,8 +288,11 @@ module Amazonite::EC2
     end
 
     def validate! : Nil
+      if value = @multi_availability_zone_configuration
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@delete_on_termination, @iops, @snapshot_id, @volume_size, @volume_type, @kms_key_id, @throughput, @outpost_arn, @availability_zone, @encrypted, @volume_initialization_rate, @availability_zone_id, @ebs_card_index)
+    def_equals_and_hash(@delete_on_termination, @iops, @snapshot_id, @volume_size, @volume_type, @kms_key_id, @throughput, @outpost_arn, @availability_zone, @multi_availability_zone_configuration, @encrypted, @volume_initialization_rate, @availability_zone_id, @ebs_card_index)
   end
 end

@@ -32,6 +32,24 @@ module Amazonite::EC2
     # index is 0.
     property ebs_card_index : Int32 | Nil
 
+    # The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability
+    # Zone volumes.
+    property multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil
+
+    # A read-only value that indicates whether the volume is reporting TRIM support to the operating
+    # system for this attachment. Amazon EBS sets this value from the volume's `TrimOnAttach` setting
+    # when the volume attaches, and the value doesn't change for the life of the attachment. You can't
+    # set `TrimState` directly. To change it, modify `TrimOnAttach`, then detach and reattach the
+    # volume. For volumes with Multi-Attach enabled, each attachment has its own `TrimState`. This
+    # value isn't returned for unattached volumes.
+    #
+    # Valid values:
+    #
+    # - `enabled`: The volume reports TRIM support to the operating system.
+    #
+    # - `disabled`: The volume does not report TRIM support to the operating system.
+    property trim_state : TrimState | Nil
+
     def initialize(
       @attach_time : Time | Nil = nil,
       @delete_on_termination : Bool | Nil = nil,
@@ -41,6 +59,8 @@ module Amazonite::EC2
       @volume_owner_id : String | Nil = nil,
       @operator : OperatorResponse | Nil = nil,
       @ebs_card_index : Int32 | Nil = nil,
+      @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil = nil,
+      @trim_state : TrimState | Nil = nil,
     )
     end
 
@@ -78,6 +98,14 @@ module Amazonite::EC2
       if value = @ebs_card_index
         params << {"#{prefix}EbsCardIndex", value.to_s}
       end
+
+      if value = @multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}MultiAvailabilityZoneConfiguration."))
+      end
+
+      if value = @trim_state
+        params << {"#{prefix}TrimState", value.to_json_object_key}
+      end
       params
     end
 
@@ -91,6 +119,8 @@ module Amazonite::EC2
         volume_owner_id: Core::XMLValue.string(node.xpath_node("*[local-name()='volumeOwnerId']")),
         operator: node.xpath_node("*[local-name()='operator']").try { |n| OperatorResponse.from_xml(n) },
         ebs_card_index: Core::XMLValue.i32(node.xpath_node("*[local-name()='ebsCardIndex']")),
+        multi_availability_zone_configuration: node.xpath_node("*[local-name()='multiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfiguration.from_xml(n) },
+        trim_state: (n = node.xpath_node("*[local-name()='trimState']")) ? AEC::TrimState.from_json_object_key?(n.content) : nil,
       )
     end
 
@@ -98,8 +128,12 @@ module Amazonite::EC2
       if value = @operator
         value.validate!
       end
+
+      if value = @multi_availability_zone_configuration
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@attach_time, @delete_on_termination, @status, @volume_id, @associated_resource, @volume_owner_id, @operator, @ebs_card_index)
+    def_equals_and_hash(@attach_time, @delete_on_termination, @status, @volume_id, @associated_resource, @volume_owner_id, @operator, @ebs_card_index, @multi_availability_zone_configuration, @trim_state)
   end
 end

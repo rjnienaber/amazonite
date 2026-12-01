@@ -55,6 +55,18 @@ module Amazonite::EC2
     # The service provider that manages the resource.
     property operator : OperatorResponse | Nil
 
+    # The Multi-Availability Zone configuration of the volume before the modification.
+    property original_multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil
+
+    # The Multi-Availability Zone configuration that the volume is being modified to.
+    property target_multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil
+
+    # The `TrimOnAttach` setting that the volume is being modified to.
+    property target_trim_on_attach : TrimOnAttach | Nil
+
+    # The `TrimOnAttach` setting of the volume before the modification.
+    property original_trim_on_attach : TrimOnAttach | Nil
+
     def initialize(
       @volume_id : String | Nil = nil,
       @modification_state : VolumeModificationState | Nil = nil,
@@ -73,6 +85,10 @@ module Amazonite::EC2
       @start_time : Time | Nil = nil,
       @end_time : Time | Nil = nil,
       @operator : OperatorResponse | Nil = nil,
+      @original_multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil = nil,
+      @target_multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil = nil,
+      @target_trim_on_attach : TrimOnAttach | Nil = nil,
+      @original_trim_on_attach : TrimOnAttach | Nil = nil,
     )
     end
 
@@ -146,6 +162,22 @@ module Amazonite::EC2
       if value = @operator
         params.concat(value.to_query_params("#{prefix}Operator."))
       end
+
+      if value = @original_multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}OriginalMultiAvailabilityZoneConfiguration."))
+      end
+
+      if value = @target_multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}TargetMultiAvailabilityZoneConfiguration."))
+      end
+
+      if value = @target_trim_on_attach
+        params << {"#{prefix}TargetTrimOnAttach", value.to_json_object_key}
+      end
+
+      if value = @original_trim_on_attach
+        params << {"#{prefix}OriginalTrimOnAttach", value.to_json_object_key}
+      end
       params
     end
 
@@ -168,6 +200,10 @@ module Amazonite::EC2
         start_time: Core::XMLValue.time(node.xpath_node("*[local-name()='startTime']")),
         end_time: Core::XMLValue.time(node.xpath_node("*[local-name()='endTime']")),
         operator: node.xpath_node("*[local-name()='operator']").try { |n| OperatorResponse.from_xml(n) },
+        original_multi_availability_zone_configuration: node.xpath_node("*[local-name()='originalMultiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfiguration.from_xml(n) },
+        target_multi_availability_zone_configuration: node.xpath_node("*[local-name()='targetMultiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfiguration.from_xml(n) },
+        target_trim_on_attach: (n = node.xpath_node("*[local-name()='targetTrimOnAttach']")) ? AEC::TrimOnAttach.from_json_object_key?(n.content) : nil,
+        original_trim_on_attach: (n = node.xpath_node("*[local-name()='originalTrimOnAttach']")) ? AEC::TrimOnAttach.from_json_object_key?(n.content) : nil,
       )
     end
 
@@ -175,8 +211,16 @@ module Amazonite::EC2
       if value = @operator
         value.validate!
       end
+
+      if value = @original_multi_availability_zone_configuration
+        value.validate!
+      end
+
+      if value = @target_multi_availability_zone_configuration
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@volume_id, @modification_state, @status_message, @target_size, @target_iops, @target_volume_type, @target_throughput, @target_multi_attach_enabled, @original_size, @original_iops, @original_volume_type, @original_throughput, @original_multi_attach_enabled, @progress, @start_time, @end_time, @operator)
+    def_equals_and_hash(@volume_id, @modification_state, @status_message, @target_size, @target_iops, @target_volume_type, @target_throughput, @target_multi_attach_enabled, @original_size, @original_iops, @original_volume_type, @original_throughput, @original_multi_attach_enabled, @progress, @start_time, @end_time, @operator, @original_multi_availability_zone_configuration, @target_multi_availability_zone_configuration, @target_trim_on_attach, @original_trim_on_attach)
   end
 end

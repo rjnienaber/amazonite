@@ -10,10 +10,10 @@ module Amazonite::EC2
     # Indicates whether the volume is deleted on instance termination.
     property delete_on_termination : Bool | Nil
 
-    # The number of I/O operations per second (IOPS). For `gp3`, `io1`, and `io2` volumes, this
-    # represents the number of IOPS that are provisioned for the volume. For `gp2` volumes, this
-    # represents the baseline performance of the volume and the rate at which the volume accumulates
-    # I/O credits for bursting.
+    # The number of I/O operations per second (IOPS). For `gp3`, `gp3a`, `io1`, `io2`, and `io2a`
+    # volumes, this represents the number of IOPS that are provisioned for the volume. For `gp2`
+    # volumes, this represents the baseline performance of the volume and the rate at which the volume
+    # accumulates I/O credits for bursting.
     property iops : Int32 | Nil
 
     # The throughput that the volume supports, in MiB/s.
@@ -34,6 +34,10 @@ module Amazonite::EC2
     # EBS User Guide*.
     property volume_type : VolumeType | Nil
 
+    # The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability
+    # Zone volumes.
+    property multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil
+
     def initialize(
       @encrypted : Bool | Nil = nil,
       @delete_on_termination : Bool | Nil = nil,
@@ -43,6 +47,7 @@ module Amazonite::EC2
       @snapshot_id : String | Nil = nil,
       @volume_size : Int32 | Nil = nil,
       @volume_type : VolumeType | Nil = nil,
+      @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil = nil,
     )
     end
 
@@ -80,6 +85,10 @@ module Amazonite::EC2
       if value = @volume_type
         params << {"#{prefix}VolumeType", value.to_json_object_key}
       end
+
+      if value = @multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}MultiAvailabilityZoneConfiguration."))
+      end
       params
     end
 
@@ -93,12 +102,16 @@ module Amazonite::EC2
         snapshot_id: Core::XMLValue.string(node.xpath_node("*[local-name()='snapshotId']")),
         volume_size: Core::XMLValue.i32(node.xpath_node("*[local-name()='volumeSize']")),
         volume_type: (n = node.xpath_node("*[local-name()='volumeType']")) ? AEC::VolumeType.from_json_object_key?(n.content) : nil,
+        multi_availability_zone_configuration: node.xpath_node("*[local-name()='multiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfiguration.from_xml(n) },
       )
     end
 
     def validate! : Nil
+      if value = @multi_availability_zone_configuration
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@encrypted, @delete_on_termination, @iops, @throughput, @kms_key_id, @snapshot_id, @volume_size, @volume_type)
+    def_equals_and_hash(@encrypted, @delete_on_termination, @iops, @throughput, @kms_key_id, @snapshot_id, @volume_size, @volume_type, @multi_availability_zone_configuration)
   end
 end

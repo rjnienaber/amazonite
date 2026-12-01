@@ -40,6 +40,10 @@ module Amazonite::EC2
     # The service provider that manages the resource.
     property operator : OperatorResponse | Nil
 
+    # The status information related to the Multi-Availability Zone volume. Returned only for
+    # Multi-Availability Zone volumes.
+    property multi_availability_zone_status_details : MultiAvailabilityZoneStatusDetails | Nil
+
     def initialize(
       @actions : Array(VolumeStatusAction) | Nil = nil,
       @availability_zone : String | Nil = nil,
@@ -51,6 +55,7 @@ module Amazonite::EC2
       @initialization_status_details : InitializationStatusDetails | Nil = nil,
       @availability_zone_id : String | Nil = nil,
       @operator : OperatorResponse | Nil = nil,
+      @multi_availability_zone_status_details : MultiAvailabilityZoneStatusDetails | Nil = nil,
     )
     end
 
@@ -96,6 +101,10 @@ module Amazonite::EC2
       if value = @operator
         params.concat(value.to_query_params("#{prefix}Operator."))
       end
+
+      if value = @multi_availability_zone_status_details
+        params.concat(value.to_query_params("#{prefix}MultiAvailabilityZoneStatusDetails."))
+      end
       params
     end
 
@@ -111,6 +120,7 @@ module Amazonite::EC2
         initialization_status_details: node.xpath_node("*[local-name()='initializationStatusDetails']").try { |n| InitializationStatusDetails.from_xml(n) },
         availability_zone_id: Core::XMLValue.string(node.xpath_node("*[local-name()='availabilityZoneId']")),
         operator: node.xpath_node("*[local-name()='operator']").try { |n| OperatorResponse.from_xml(n) },
+        multi_availability_zone_status_details: node.xpath_node("*[local-name()='multiAvailabilityZoneStatusDetails']").try { |n| MultiAvailabilityZoneStatusDetails.from_xml(n) },
       )
     end
 
@@ -138,8 +148,12 @@ module Amazonite::EC2
       if value = @operator
         value.validate!
       end
+
+      if value = @multi_availability_zone_status_details
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@actions, @availability_zone, @outpost_arn, @events, @volume_id, @volume_status, @attachment_statuses, @initialization_status_details, @availability_zone_id, @operator)
+    def_equals_and_hash(@actions, @availability_zone, @outpost_arn, @events, @volume_id, @volume_status, @attachment_statuses, @initialization_status_details, @availability_zone_id, @operator, @multi_availability_zone_status_details)
   end
 end

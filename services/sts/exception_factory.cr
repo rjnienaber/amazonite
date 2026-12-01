@@ -16,6 +16,9 @@ module Amazonite::Sts
   class InsufficientSessionLifetimeException < Core::ResponseException
   end
 
+  class InvalidAttestationDocumentException < Core::ResponseException
+  end
+
   class InvalidAuthorizationMessageException < Core::ResponseException
   end
 
@@ -28,7 +31,13 @@ module Amazonite::Sts
   class InvalidSubjectCredentialsException < Core::ResponseException
   end
 
+  class InvalidWorkloadIdentityConfigurationException < Core::ResponseException
+  end
+
   class JWTPayloadSizeExceededException < Core::ResponseException
+  end
+
+  class MalformedCertificateSigningRequestException < Core::ResponseException
   end
 
   class MalformedPolicyDocumentException < Core::ResponseException
@@ -43,7 +52,16 @@ module Amazonite::Sts
   class RegionDisabledException < Core::ResponseException
   end
 
+  class RegionalSignerUnavailableException < Core::ResponseException
+  end
+
+  class ResourceNotFoundException < Core::ResponseException
+  end
+
   class SessionDurationEscalationException < Core::ResponseException
+  end
+
+  class SignerNotConfiguredException < Core::ResponseException
   end
 
   class ExceptionFactory < Core::QueryResponseExceptionFactory
@@ -54,16 +72,22 @@ module Amazonite::Sts
       when "IDPCommunicationError"                          then IDPCommunicationErrorException.new(http, message, code)
       when "IDPRejectedClaim"                               then IDPRejectedClaimException.new(http, message, code)
       when "InsufficientSessionLifetime"                    then InsufficientSessionLifetimeException.new(http, message, code)
+      when "InvalidAttestationDocument"                     then InvalidAttestationDocumentException.new(http, message, code)
       when "InvalidAuthorizationMessageException"           then InvalidAuthorizationMessageException.new(http, message, code)
       when "InvalidContextAssertion"                        then InvalidContextAssertionException.new(http, message, code)
       when "InvalidIdentityToken"                           then InvalidIdentityTokenException.new(http, message, code)
       when "InvalidSubjectCredentials"                      then InvalidSubjectCredentialsException.new(http, message, code)
+      when "InvalidWorkloadIdentityConfiguration"           then InvalidWorkloadIdentityConfigurationException.new(http, message, code)
       when "JWTPayloadSizeExceededException"                then JWTPayloadSizeExceededException.new(http, message, code)
+      when "MalformedCertificateSigningRequestException"    then MalformedCertificateSigningRequestException.new(http, message, code)
       when "MalformedPolicyDocument"                        then MalformedPolicyDocumentException.new(http, message, code)
       when "OutboundWebIdentityFederationDisabledException" then OutboundWebIdentityFederationDisabledException.new(http, message, code)
       when "PackedPolicyTooLarge"                           then PackedPolicyTooLargeException.new(http, message, code)
       when "RegionDisabledException"                        then RegionDisabledException.new(http, message, code)
+      when "RegionalSignerUnavailableException"             then RegionalSignerUnavailableException.new(http, message, code)
+      when "ResourceNotFoundException"                      then ResourceNotFoundException.new(http, message, code)
       when "SessionDurationEscalationException"             then SessionDurationEscalationException.new(http, message, code)
+      when "SignerNotConfiguredException"                   then SignerNotConfiguredException.new(http, message, code)
       end
     end
   end

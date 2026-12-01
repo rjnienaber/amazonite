@@ -49,30 +49,35 @@ module Amazonite::EC2
     # in the *Amazon EC2 User Guide*.
     property delete_on_termination : Bool | Nil
 
-    # The number of I/O operations per second (IOPS). For `gp3`, `io1`, and `io2` volumes, this
-    # represents the number of IOPS that are provisioned for the volume. For `gp2` volumes, this
-    # represents the baseline performance of the volume and the rate at which the volume accumulates
-    # I/O credits for bursting.
+    # The number of I/O operations per second (IOPS). For `gp3`, `gp3a`, `io1`, `io2`, and `io2a`
+    # volumes, this represents the number of IOPS that are provisioned for the volume. For `gp2`
+    # volumes, this represents the baseline performance of the volume and the rate at which the volume
+    # accumulates I/O credits for bursting.
     #
     # The following are the supported values for each volume type:
     #
     # - `gp3`: 3,000 - 80,000 IOPS
     #
+    # - `gp3a`: 1,000 - 80,000 IOPS
+    #
     # - `io1`: 100 - 64,000 IOPS
     #
     # - `io2`: 100 - 256,000 IOPS
     #
-    # For `io2` volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro
+    # - `io2a`: 100 - 256,000 IOPS
+    #
+    # For `io2` and `io2a` volumes, you can achieve up to 256,000 IOPS on [instances built on the
+    # Nitro
     # System](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#ec2-nitro-instances).
     # On other instances, you can achieve performance up to 32,000 IOPS.
     #
-    # This parameter is required for `io1` and `io2` volumes. The default for `gp3` volumes is 3,000
-    # IOPS.
+    # This parameter is required for `io1`, `io2`, and `io2a` volumes. The default for `gp3` and
+    # `gp3a` volumes is 3,000 IOPS.
     property iops : Int32 | Nil
 
     # The throughput that the volume supports, in MiB/s.
     #
-    # This parameter is valid only for `gp3` volumes.
+    # This parameter is valid only for `gp3` and `gp3a` volumes.
     #
     # Valid Range: Minimum value of 125. Maximum value of 2,000.
     property throughput : Int32 | Nil
@@ -100,9 +105,13 @@ module Amazonite::EC2
     #
     # - `gp3`: 1 - 65,536 GiB
     #
+    # - `gp3a`: 1 - 65,536 GiB
+    #
     # - `io1`: 4 - 16,384 GiB
     #
     # - `io2`: 4 - 65,536 GiB
+    #
+    # - `io2a`: 4 - 65,536 GiB
     #
     # - `st1` and `sc1`: 125 - 16,384 GiB
     #
@@ -114,6 +123,10 @@ module Amazonite::EC2
     # EBS User Guide*.
     property volume_type : VolumeType | Nil
 
+    # The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone
+    # volume, specify the configuration type and the standby Availability Zone.
+    property multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfigurationRequest | Nil
+
     def initialize(
       @encrypted : Bool | Nil = nil,
       @delete_on_termination : Bool | Nil = nil,
@@ -123,6 +136,7 @@ module Amazonite::EC2
       @snapshot_id : String | Nil = nil,
       @volume_size : Int32 | Nil = nil,
       @volume_type : VolumeType | Nil = nil,
+      @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfigurationRequest | Nil = nil,
     )
     end
 
@@ -160,6 +174,10 @@ module Amazonite::EC2
       if value = @volume_type
         params << {"#{prefix}VolumeType", value.to_json_object_key}
       end
+
+      if value = @multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}MultiAvailabilityZoneConfiguration."))
+      end
       params
     end
 
@@ -173,12 +191,16 @@ module Amazonite::EC2
         snapshot_id: Core::XMLValue.string(node.xpath_node("*[local-name()='SnapshotId']")),
         volume_size: Core::XMLValue.i32(node.xpath_node("*[local-name()='VolumeSize']")),
         volume_type: (n = node.xpath_node("*[local-name()='VolumeType']")) ? AEC::VolumeType.from_json_object_key?(n.content) : nil,
+        multi_availability_zone_configuration: node.xpath_node("*[local-name()='MultiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfigurationRequest.from_xml(n) },
       )
     end
 
     def validate! : Nil
+      if value = @multi_availability_zone_configuration
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@encrypted, @delete_on_termination, @iops, @throughput, @kms_key_id, @snapshot_id, @volume_size, @volume_type)
+    def_equals_and_hash(@encrypted, @delete_on_termination, @iops, @throughput, @kms_key_id, @snapshot_id, @volume_size, @volume_type, @multi_availability_zone_configuration)
   end
 end

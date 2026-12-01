@@ -37,6 +37,10 @@ module Amazonite::EC2
     # index is 0.
     property ebs_card_index : Int32 | Nil
 
+    # The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability
+    # Zone volumes.
+    property multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil
+
     def initialize(
       @encrypted : Bool | Nil = nil,
       @delete_on_termination : Bool | Nil = nil,
@@ -48,6 +52,7 @@ module Amazonite::EC2
       @throughput : Int32 | Nil = nil,
       @volume_initialization_rate : Int32 | Nil = nil,
       @ebs_card_index : Int32 | Nil = nil,
+      @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil = nil,
     )
     end
 
@@ -93,6 +98,10 @@ module Amazonite::EC2
       if value = @ebs_card_index
         params << {"#{prefix}EbsCardIndex", value.to_s}
       end
+
+      if value = @multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}MultiAvailabilityZoneConfiguration."))
+      end
       params
     end
 
@@ -108,12 +117,16 @@ module Amazonite::EC2
         throughput: Core::XMLValue.i32(node.xpath_node("*[local-name()='throughput']")),
         volume_initialization_rate: Core::XMLValue.i32(node.xpath_node("*[local-name()='volumeInitializationRate']")),
         ebs_card_index: Core::XMLValue.i32(node.xpath_node("*[local-name()='ebsCardIndex']")),
+        multi_availability_zone_configuration: node.xpath_node("*[local-name()='multiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfiguration.from_xml(n) },
       )
     end
 
     def validate! : Nil
+      if value = @multi_availability_zone_configuration
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@encrypted, @delete_on_termination, @iops, @kms_key_id, @snapshot_id, @volume_size, @volume_type, @throughput, @volume_initialization_rate, @ebs_card_index)
+    def_equals_and_hash(@encrypted, @delete_on_termination, @iops, @kms_key_id, @snapshot_id, @volume_size, @volume_type, @throughput, @volume_initialization_rate, @ebs_card_index, @multi_availability_zone_configuration)
   end
 end

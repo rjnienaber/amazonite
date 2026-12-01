@@ -13,10 +13,10 @@ module Amazonite::EC2
     # The ID of the source volume from which the volume copy was created. Only for volume copies.
     property source_volume_id : String | Nil
 
-    # The number of I/O operations per second (IOPS). For `gp3`, `io1`, and `io2` volumes, this
-    # represents the number of IOPS that are provisioned for the volume. For `gp2` volumes, this
-    # represents the baseline performance of the volume and the rate at which the volume accumulates
-    # I/O credits for bursting.
+    # The number of I/O operations per second (IOPS). For `gp3`, `gp3a`, `io1`, `io2`, and `io2a`
+    # volumes, this represents the number of IOPS that are provisioned for the volume. For `gp2`
+    # volumes, this represents the baseline performance of the volume and the rate at which the volume
+    # accumulates I/O credits for bursting.
     property iops : Int32 | Nil
 
     # Any tags assigned to the volume.
@@ -54,6 +54,26 @@ module Amazonite::EC2
 
     # The ID of the Amazon Web Services account that owns the volume.
     property owner_id : String | Nil
+
+    # The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability
+    # Zone volumes.
+    property multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil
+
+    # Specifies whether the volume reports TRIM support to the operating system when the volume is
+    # attached to an EC2 instance. Amazon EBS applies this intent only when the volume attaches to an
+    # EC2 instance, and TRIM support on the volume stays the same for the life of the attachment. To
+    # check whether an attached volume is reporting TRIM support, use `TrimState` in the attachments
+    # of the volume. Volumes created from a snapshot don't inherit the source volume's setting. For
+    # more information, see [Amazon EBS
+    # TRIM](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-trim.html) in the *Amazon EBS User
+    # Guide*.
+    #
+    # Valid values:
+    #
+    # - `enabled`: The volume reports TRIM support to the operating system.
+    #
+    # - `disabled`: The volume does not report TRIM support to the operating system.
+    property trim_on_attach : TrimOnAttach | Nil
 
     # The ID of the volume.
     property volume_id : String | Nil
@@ -100,6 +120,8 @@ module Amazonite::EC2
       @volume_initialization_rate : Int32 | Nil = nil,
       @volume_arn : String | Nil = nil,
       @owner_id : String | Nil = nil,
+      @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil = nil,
+      @trim_on_attach : TrimOnAttach | Nil = nil,
       @volume_id : String | Nil = nil,
       @size : Int32 | Nil = nil,
       @snapshot_id : String | Nil = nil,
@@ -171,6 +193,14 @@ module Amazonite::EC2
         params << {"#{prefix}OwnerId", value}
       end
 
+      if value = @multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}MultiAvailabilityZoneConfiguration."))
+      end
+
+      if value = @trim_on_attach
+        params << {"#{prefix}TrimOnAttach", value.to_json_object_key}
+      end
+
       if value = @volume_id
         params << {"#{prefix}VolumeId", value}
       end
@@ -225,6 +255,8 @@ module Amazonite::EC2
         volume_initialization_rate: Core::XMLValue.i32(node.xpath_node("*[local-name()='volumeInitializationRate']")),
         volume_arn: Core::XMLValue.string(node.xpath_node("*[local-name()='volumeArn']")),
         owner_id: Core::XMLValue.string(node.xpath_node("*[local-name()='ownerId']")),
+        multi_availability_zone_configuration: node.xpath_node("*[local-name()='multiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfiguration.from_xml(n) },
+        trim_on_attach: (n = node.xpath_node("*[local-name()='trimOnAttach']")) ? AEC::TrimOnAttach.from_json_object_key?(n.content) : nil,
         volume_id: Core::XMLValue.string(node.xpath_node("*[local-name()='volumeId']")),
         size: Core::XMLValue.i32(node.xpath_node("*[local-name()='size']")),
         snapshot_id: Core::XMLValue.string(node.xpath_node("*[local-name()='snapshotId']")),
@@ -246,11 +278,15 @@ module Amazonite::EC2
         value.validate!
       end
 
+      if value = @multi_availability_zone_configuration
+        value.validate!
+      end
+
       if value = @attachments
         value.each(&.validate!)
       end
     end
 
-    def_equals_and_hash(@availability_zone_id, @outpost_arn, @source_volume_id, @iops, @tags, @volume_type, @fast_restored, @multi_attach_enabled, @throughput, @sse_type, @operator, @volume_initialization_rate, @volume_arn, @owner_id, @volume_id, @size, @snapshot_id, @availability_zone, @state, @create_time, @attachments, @encrypted, @kms_key_id)
+    def_equals_and_hash(@availability_zone_id, @outpost_arn, @source_volume_id, @iops, @tags, @volume_type, @fast_restored, @multi_attach_enabled, @throughput, @sse_type, @operator, @volume_initialization_rate, @volume_arn, @owner_id, @multi_availability_zone_configuration, @trim_on_attach, @volume_id, @size, @snapshot_id, @availability_zone, @state, @create_time, @attachments, @encrypted, @kms_key_id)
   end
 end

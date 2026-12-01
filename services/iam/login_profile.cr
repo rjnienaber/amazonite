@@ -19,10 +19,14 @@ module Amazonite::Iam
     # Specifies whether the user is required to set a new password on next sign-in.
     property password_reset_required : Bool | Nil
 
-    # The maximum duration (in seconds) of an Amazon Web Services Sign-In session for the user.
+    # The maximum duration (in seconds) of an Amazon Web Services Sign-In session that uses this login
+    # profile (the user name and password).
     #
-    # This member is omitted when the setting is unset. In that case, no default value is returned and
-    # the existing sign-in session behavior applies.
+    # This setting applies only to sessions created through OAuth-based flows
+    # (`signin:CreateOAuth2Token`). It does not affect Amazon Web Services Management Console browser
+    # sessions or traditional STS sessions.
+    #
+    # If no value is configured, the existing sign-in session behavior applies.
     property max_signin_session_duration : Int32 | Nil
 
     def initialize(

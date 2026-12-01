@@ -12689,6 +12689,41 @@ module Amazonite::EC2
       Core::ParsedResponse(AEC::ExportVerifiedAccessInstanceClientConfigurationResult).new(response, result)
     end
 
+    # Initiates a failover for a single Multi-Availability Zone (Multi-AZ) EBS volume, or fails over
+    # all Multi-AZ volumes that are attached to an instance and have their active replica in the
+    # instance's Availability Zone. During a failover, EBS promotes the standby replica to the active
+    # replica. After the failover, the volume's active and standby Availability Zones are swapped.
+    #
+    # Specify either a `VolumeId` or an `InstanceId`:
+    #
+    # - `VolumeId`: Fails over the specified volume.
+    #
+    # - `InstanceId`: Fails over all Multi-AZ volumes that are attached to the instance and have their
+    # active replica in the instance's Availability Zone. The following attached volumes are not
+    # failed over:
+    #
+    # - Volumes that are not Multi-AZ volumes.
+    #
+    # - Multi-AZ volumes whose standby replica is in the instance's Availability Zone.
+    #
+    # When you specify `InstanceId`, all of the volumes fail over together, and the failover is
+    # crash-consistent across all of the volumes. The failover is atomic: either all of the volumes
+    # fail over, or none of them do.
+    def failover_volumes(input : AEC::FailoverVolumesRequest) : Core::ParsedResponse(AEC::FailoverVolumesResult)
+      Log.info { "performing 'FailoverVolumes' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "FailoverVolumes")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("FailoverVolumes", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::FailoverVolumesResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::FailoverVolumesResult).new(response, result)
+    end
+
     # Returns the currently negotiated security parameters for an active VPN tunnel, including IKE
     # version, DH groups, encryption algorithms, and integrity algorithms.
     def get_active_vpn_tunnel_status(input : AEC::GetActiveVpnTunnelStatusRequest) : Core::ParsedResponse(AEC::GetActiveVpnTunnelStatusResult)

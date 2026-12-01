@@ -51,6 +51,10 @@ module Amazonite::EC2
     # The date and time when the volume is to be permanently deleted from the Recycle Bin.
     property recycle_bin_exit_time : Time | Nil
 
+    # The Multi-Availability Zone configuration of the volume when it was sent to the Recycle Bin.
+    # Returned only for Multi-Availability Zone volumes.
+    property multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil
+
     def initialize(
       @volume_id : String | Nil = nil,
       @volume_type : VolumeType | Nil = nil,
@@ -67,6 +71,7 @@ module Amazonite::EC2
       @create_time : Time | Nil = nil,
       @recycle_bin_enter_time : Time | Nil = nil,
       @recycle_bin_exit_time : Time | Nil = nil,
+      @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil = nil,
     )
     end
 
@@ -132,6 +137,10 @@ module Amazonite::EC2
       if value = @recycle_bin_exit_time
         params << {"#{prefix}RecycleBinExitTime", Core::QueryValue.time(value)}
       end
+
+      if value = @multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}MultiAvailabilityZoneConfiguration."))
+      end
       params
     end
 
@@ -152,6 +161,7 @@ module Amazonite::EC2
         create_time: Core::XMLValue.time(node.xpath_node("*[local-name()='createTime']")),
         recycle_bin_enter_time: Core::XMLValue.time(node.xpath_node("*[local-name()='recycleBinEnterTime']")),
         recycle_bin_exit_time: Core::XMLValue.time(node.xpath_node("*[local-name()='recycleBinExitTime']")),
+        multi_availability_zone_configuration: node.xpath_node("*[local-name()='multiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfiguration.from_xml(n) },
       )
     end
 
@@ -159,8 +169,12 @@ module Amazonite::EC2
       if value = @operator
         value.validate!
       end
+
+      if value = @multi_availability_zone_configuration
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@volume_id, @volume_type, @state, @size, @iops, @throughput, @outpost_arn, @availability_zone, @availability_zone_id, @source_volume_id, @snapshot_id, @operator, @create_time, @recycle_bin_enter_time, @recycle_bin_exit_time)
+    def_equals_and_hash(@volume_id, @volume_type, @state, @size, @iops, @throughput, @outpost_arn, @availability_zone, @availability_zone_id, @source_volume_id, @snapshot_id, @operator, @create_time, @recycle_bin_enter_time, @recycle_bin_exit_time, @multi_availability_zone_configuration)
   end
 end

@@ -12,24 +12,28 @@ module Amazonite::EC2
     # Indicates whether the EBS volume is deleted on instance termination.
     property delete_on_termination : Bool | Nil
 
-    # The number of I/O operations per second (IOPS). For `gp3`, `io1`, and `io2` volumes, this
-    # represents the number of IOPS that are provisioned for the volume. For `gp2` volumes, this
-    # represents the baseline performance of the volume and the rate at which the volume accumulates
-    # I/O credits for bursting.
+    # The number of I/O operations per second (IOPS). For `gp3`, `gp3a`, `io1`, `io2`, and `io2a`
+    # volumes, this represents the number of IOPS that are provisioned for the volume. For `gp2`
+    # volumes, this represents the baseline performance of the volume and the rate at which the volume
+    # accumulates I/O credits for bursting.
     #
     # The following are the supported values for each volume type:
     #
     # - `gp3`: 3,000 - 80,000 IOPS
     #
+    # - `gp3a`: 1,000 - 80,000 IOPS
+    #
     # - `io1`: 100 - 64,000 IOPS
     #
     # - `io2`: 100 - 256,000 IOPS
     #
-    # For `io2` volumes, you can achieve up to 256,000 IOPS on [instances built on the Nitro
-    # System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html). On other
-    # instances, you can achieve performance up to 32,000 IOPS.
+    # - `io2a`: 100 - 256,000 IOPS
     #
-    # This parameter is supported for `io1`, `io2`, and `gp3` volumes only.
+    # For `io2` and `io2a` volumes, you can achieve up to 256,000 IOPS on [instances built on the
+    # Nitro System](https://docs.aws.amazon.com/ec2/latest/instancetypes/ec2-nitro-instances.html). On
+    # other instances, you can achieve performance up to 32,000 IOPS.
+    #
+    # This parameter is supported for `io1`, `io2`, `io2a`, `gp3`, and `gp3a` volumes only.
     property iops : Int32 | Nil
 
     # Identifier (key ID, key alias, key ARN, or alias ARN) of the customer managed KMS key to use for
@@ -46,9 +50,13 @@ module Amazonite::EC2
     #
     # - `gp3`: 1 - 65,536 GiB
     #
+    # - `gp3a`: 1 - 65,536 GiB
+    #
     # - `io1`: 4 - 16,384 GiB
     #
     # - `io2`: 4 - 65,536 GiB
+    #
+    # - `io2a`: 4 - 65,536 GiB
     #
     # - `st1` and `sc1`: 125 - 16,384 GiB
     #
@@ -60,7 +68,7 @@ module Amazonite::EC2
     # EBS User Guide*.
     property volume_type : VolumeType | Nil
 
-    # The throughput to provision for a `gp3` volume, with a maximum of 2,000 MiB/s.
+    # The throughput to provision for a `gp3` or `gp3a` volume, with a maximum of 2,000 MiB/s.
     #
     # Valid Range: Minimum value of 125. Maximum value of 2,000.
     property throughput : Int32 | Nil
@@ -91,6 +99,10 @@ module Amazonite::EC2
     # index is 0.
     property ebs_card_index : Int32 | Nil
 
+    # The Multi-Availability Zone configuration for the volume. To create a Multi-Availability Zone
+    # volume, specify the configuration type and the standby Availability Zone.
+    property multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfigurationRequest | Nil
+
     def initialize(
       @encrypted : Bool | Nil = nil,
       @delete_on_termination : Bool | Nil = nil,
@@ -102,6 +114,7 @@ module Amazonite::EC2
       @throughput : Int32 | Nil = nil,
       @volume_initialization_rate : Int32 | Nil = nil,
       @ebs_card_index : Int32 | Nil = nil,
+      @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfigurationRequest | Nil = nil,
     )
     end
 
@@ -147,6 +160,10 @@ module Amazonite::EC2
       if value = @ebs_card_index
         params << {"#{prefix}EbsCardIndex", value.to_s}
       end
+
+      if value = @multi_availability_zone_configuration
+        params.concat(value.to_query_params("#{prefix}MultiAvailabilityZoneConfiguration."))
+      end
       params
     end
 
@@ -162,12 +179,16 @@ module Amazonite::EC2
         throughput: Core::XMLValue.i32(node.xpath_node("*[local-name()='Throughput']")),
         volume_initialization_rate: Core::XMLValue.i32(node.xpath_node("*[local-name()='VolumeInitializationRate']")),
         ebs_card_index: Core::XMLValue.i32(node.xpath_node("*[local-name()='EbsCardIndex']")),
+        multi_availability_zone_configuration: node.xpath_node("*[local-name()='MultiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfigurationRequest.from_xml(n) },
       )
     end
 
     def validate! : Nil
+      if value = @multi_availability_zone_configuration
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@encrypted, @delete_on_termination, @iops, @kms_key_id, @snapshot_id, @volume_size, @volume_type, @throughput, @volume_initialization_rate, @ebs_card_index)
+    def_equals_and_hash(@encrypted, @delete_on_termination, @iops, @kms_key_id, @snapshot_id, @volume_size, @volume_type, @throughput, @volume_initialization_rate, @ebs_card_index, @multi_availability_zone_configuration)
   end
 end
