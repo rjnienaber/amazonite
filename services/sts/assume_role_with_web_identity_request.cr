@@ -4,6 +4,18 @@ module Amazonite::Sts
   class AssumeRoleWithWebIdentityRequest
     # The Amazon Resource Name (ARN) of the role that the caller is assuming.
     #
+    # Your identity provider can limit which roles you can assume, by including the
+    # `https://aws.amazon.com/roles` claim in the identity token. When the token carries that claim,
+    # the claim's list of role ARNs must include the value of this parameter. Otherwise, STS returns
+    # `InvalidIdentityToken`. When the token does not carry the claim, only the role's trust policy
+    # limits which roles you can assume.
+    #
+    # When the claim authorizes the role, STS sets the [ `sts:RoleAuthorizedByIdp`
+    # ](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_iam-condition-keys.html#condition-keys-sts)
+    # condition key to `true` for the request. A role trust policy or a resource control policy can
+    # require that value. Requiring it means you can assume the role only when your provider named the
+    # role in the token.
+    #
     # Additional considerations apply to Amazon Cognito identity pools that assume [cross-account IAM
     # roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-cross-account-resource-access.html).
     # The trust policies of these roles must accept the `cognito-identity.amazonaws.com` service
@@ -21,6 +33,17 @@ module Amazonite::Sts
     # credentials that your application will use are associated with that user. This session name is
     # included as part of the ARN and assumed role ID in the `AssumedRoleUser` response element.
     #
+    # Your identity provider can name the session instead, by including the
+    # `https://aws.amazon.com/role_session_name` claim in the identity token. When the token carries
+    # that claim, its value names the session; otherwise the `RoleSessionName` parameter names it. You
+    # must supply one or the other, and if you supply both they must match exactly, including letter
+    # case. STS returns `ValidationError` when the request omits the `RoleSessionName` parameter and
+    # the token carries no `role_session_name` claim, or when the two disagree.
+    #
+    # The `role_session_name` claim must meet the same length and character constraints as the
+    # `RoleSessionName` parameter. STS returns `InvalidIdentityToken` when the claim falls outside
+    # them.
+    #
     # For security purposes, administrators can view this field in [CloudTrail
     # logs](https://docs.aws.amazon.com/IAM/latest/UserGuide/cloudtrail-integration.html#cloudtrail-integration_signin-tempcreds)
     # to help identify who performed an action in Amazon Web Services. Your administrator might
@@ -31,7 +54,7 @@ module Amazonite::Sts
     # The regex used to validate this parameter is a string of characters consisting of upper- and
     # lower-case alphanumeric characters with no spaces. You can also include underscores or any of
     # the following characters: =,.@-
-    property role_session_name : String
+    property role_session_name : String | Nil
 
     # The OAuth 2.0 access token or OpenID Connect ID token that is provided by the identity provider.
     # Your application must get this token by authenticating the user who is using your application
@@ -99,6 +122,17 @@ module Amazonite::Sts
     #
     # By default, the value is set to `3600` seconds.
     #
+    # Your identity provider can limit the session instead, by including the
+    # `https://aws.amazon.com/session_duration` claim in the identity token. When the token carries
+    # that claim, STS uses the lower of the claim and the duration the request asks for, so the
+    # `session_duration` claim can shorten a session but never lengthen one. Because this operation
+    # defaults to one hour, a claim above `3600` has no effect on a request that omits the
+    # `DurationSeconds` parameter.
+    #
+    # The `session_duration` claim must be a whole number of seconds from 900 seconds (15 minutes) to
+    # 43200 seconds (12 hours), supplied either as a JSON number or as a numeric string. STS returns
+    # `InvalidIdentityToken` when the claim falls outside that range or is not a whole number.
+    #
     # The `DurationSeconds` parameter is separate from the duration of a console session that you
     # might request using the returned credentials. The request to the federation endpoint for a
     # console sign-in token takes a `SessionDuration` parameter that specifies the maximum length of
@@ -112,8 +146,8 @@ module Amazonite::Sts
 
     def initialize(
       @role_arn : String,
-      @role_session_name : String,
       @web_identity_token : String,
+      @role_session_name : String | Nil = nil,
       @provider_id : String | Nil = nil,
       @policy_arns : Array(PolicyDescriptorType) | Nil = nil,
       @policy : String | Nil = nil,
@@ -127,7 +161,9 @@ module Amazonite::Sts
 
       params << {"#{prefix}RoleArn", @role_arn}
 
-      params << {"#{prefix}RoleSessionName", @role_session_name}
+      if value = @role_session_name
+        params << {"#{prefix}RoleSessionName", value}
+      end
 
       params << {"#{prefix}WebIdentityToken", @web_identity_token}
 
@@ -156,7 +192,7 @@ module Amazonite::Sts
     def self.from_xml(node : XML::Node) : self
       new(
         role_arn: Core::XMLValue.string(node.xpath_node("*[local-name()='RoleArn']")).not_nil!,
-        role_session_name: Core::XMLValue.string(node.xpath_node("*[local-name()='RoleSessionName']")).not_nil!,
+        role_session_name: Core::XMLValue.string(node.xpath_node("*[local-name()='RoleSessionName']")),
         web_identity_token: Core::XMLValue.string(node.xpath_node("*[local-name()='WebIdentityToken']")).not_nil!,
         provider_id: Core::XMLValue.string(node.xpath_node("*[local-name()='ProviderId']")),
         policy_arns: node.xpath_nodes("*[local-name()='PolicyArns']/*[local-name()='member']").map { |n| PolicyDescriptorType.from_xml(n) },

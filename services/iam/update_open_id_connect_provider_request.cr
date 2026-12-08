@@ -101,7 +101,7 @@ module Amazonite::Iam
       end
 
       if value = @identity_center_instance_arn
-        raise Core::ValidationError.new("IdentityCenterInstanceArn length must be >= 1") if value.size < 1
+        raise Core::ValidationError.new("IdentityCenterInstanceArn length must be >= 10") if value.size < 10
         raise Core::ValidationError.new("IdentityCenterInstanceArn length must be <= 1224") if value.size > 1224
       end
     end
