@@ -422,6 +422,37 @@ module Amazonite::CloudFormation
       Core::ParsedResponse(ACF::DeleteStackSetOutput).new(response, result)
     end
 
+    # Deletes the type policy for a private resource type. The type must be in your current account
+    # and Region. After you delete the policy, other accounts can't use the type. Only the management
+    # account can call this action. The account must belong to an organization in Organizations.
+    #
+    # Deleting a type policy doesn't deregister or change the type. The type stays registered in your
+    # account. The type might have no type policy. In that case, the call still succeeds and changes
+    # nothing.
+    #
+    # Before you delete a type policy, check your member accounts. They might have stacks that use
+    # this type. After you delete the policy, those accounts can't use the type. Stack operations that
+    # rely on it might fail.
+    #
+    # CloudFormation records `DeleteTypePolicy` calls as events in CloudTrail. These events appear in
+    # the management account. We recommend that you watch them.
+    #
+    # For more about sharing resource types, see PutTypePolicy.
+    def delete_type_policy(input : ACF::DeleteTypePolicyInput) : Core::ParsedResponse(ACF::DeleteTypePolicyOutput)
+      Log.info { "performing 'DeleteTypePolicy' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DeleteTypePolicy")
+        form.add("Version", "2010-05-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DeleteTypePolicy", body)
+      result_node = XML.parse(response.body).xpath_node("//*[local-name()='DeleteTypePolicyResult']").not_nil!
+      result = ACF::DeleteTypePolicyOutput.from_xml(result_node)
+      Core::ParsedResponse(ACF::DeleteTypePolicyOutput).new(response, result)
+    end
+
     # Marks an extension or extension version as `DEPRECATED` in the CloudFormation registry, removing
     # it from active use. Deprecated extensions or extension versions cannot be used in CloudFormation
     # operations.
@@ -1170,6 +1201,30 @@ module Amazonite::CloudFormation
       Core::ParsedResponse(ACF::GetTemplateSummaryOutput).new(response, result)
     end
 
+    # Returns the type policy for a private resource type. The type must be in your current account
+    # and Region. A type policy says which accounts can use the type. Those accounts are in your
+    # organization. Only the management account can call this action. The account must belong to an
+    # organization in Organizations.
+    #
+    # The type might have no type policy yet. In that case, this action returns a
+    # `TypePolicyNotFoundException` error.
+    #
+    # For more about sharing resource types, see PutTypePolicy.
+    def get_type_policy(input : ACF::GetTypePolicyInput) : Core::ParsedResponse(ACF::GetTypePolicyOutput)
+      Log.info { "performing 'GetTypePolicy' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "GetTypePolicy")
+        form.add("Version", "2010-05-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("GetTypePolicy", body)
+      result_node = XML.parse(response.body).xpath_node("//*[local-name()='GetTypePolicyResult']").not_nil!
+      result = ACF::GetTypePolicyOutput.from_xml(result_node)
+      Core::ParsedResponse(ACF::GetTypePolicyOutput).new(response, result)
+    end
+
     # Import existing stacks into a new StackSets. Use the stack import operation to import up to 10
     # stacks into a new StackSet in the same account as the source stack or in a different
     # administrator account and Region, by specifying the stack ID of the stack you intend to import.
@@ -1625,6 +1680,90 @@ module Amazonite::CloudFormation
       result_node = XML.parse(response.body).xpath_node("//*[local-name()='PublishTypeResult']").not_nil!
       result = ACF::PublishTypeOutput.from_xml(result_node)
       Core::ParsedResponse(ACF::PublishTypeOutput).new(response, result)
+    end
+
+    # Creates or replaces the type policy for a private resource type. The type must be in your
+    # current account and Region. A type policy shares the type with other accounts. Those accounts
+    # are in your organization in Organizations. Allowed accounts can use the type in their templates.
+    # They refer to it by its type name. They don't need to register or activate it.
+    #
+    # You must call this action as the organization's management account. That account must own the
+    # type. To register the type, use RegisterType. You can share only private resource types
+    # (`RESOURCE`). You can't share modules or Hooks. You can't share a type with accounts outside the
+    # organization. A type policy works only in the Region where you create it.
+    #
+    # Each type has no more than one type policy. If a policy already exists, `PutTypePolicy` replaces
+    # it.
+    #
+    # A type policy uses the IAM JSON policy format. It can have 1 to 25 statements. The document can
+    # be up to 8,192 characters. A type policy must meet the following requirements:
+    #
+    # - `Version` must be `2012-10-17`.
+    #
+    # - `Effect` must be `Allow` or `Deny`. An explicit `Deny` beats any `Allow`.
+    #
+    # - `Action` must be exactly `cloudformation:DescribeType`.
+    #
+    # - `Resource` must be the unversioned ARN of the type. Use the ARN in the management account and
+    # current Region. For example:
+    # `arn:aws:cloudformation:us-east-1:123456789012:type/resource/MyOrg-Storage-Bucket`. Don't add a
+    # version ID. Don't add a trailing wildcard such as `/*`.
+    #
+    # - `Principal` must be `"*"` or an `AWS` principal. An `AWS` principal lists 1 to 50 account IDs
+    # or account root ARNs. A `"*"` principal must also include a `Condition`. The condition must use
+    # `aws:PrincipalOrgID` or `aws:PrincipalOrgPaths`.
+    #
+    # - `Condition` supports only a few operators and keys. Use `StringEquals` with
+    # `aws:PrincipalOrgID`. Or use `ForAnyValue:StringEquals` or `ForAnyValue:StringLike` with
+    # `aws:PrincipalOrgPaths`. Condition values must stay in your own organization.
+    # `ForAnyValue:StringEquals` matches an account's full path. To cover an organizational unit (OU),
+    # use `ForAnyValue:StringLike`. This also covers its child OUs. Use a path that ends in `/*`.
+    #
+    # - `NotAction`, `NotResource`, and `NotPrincipal` aren't supported. `Sid` values must be
+    # alphanumeric.
+    #
+    # A shared type has these security notes:
+    #
+    # - **Credentials in member accounts** – The type's execution role isn't shared. The management
+    # account set that role. It did so when it registered the type. In a member account, the type's
+    # handlers need Amazon Web Services credentials. They get them from the stack operation's
+    # `RoleARN` parameter. The caller sets this service role. Without a `RoleARN`, the handlers get no
+    # credentials. CloudFormation doesn't pass the caller's credentials to them. The shared type might
+    # call Amazon Web Services services. Then the member account must set a `RoleARN`. That role must
+    # grant the permissions the type needs.
+    #
+    # - **Handler logs** – The management account can set a logging configuration (`LoggingConfig`).
+    # It sets this when it registers the type. If it does, CloudFormation sends handler logs to the
+    # management account's log group. These logs come from stack operations in member accounts. They
+    # can include resource property values. They can also include error messages.
+    #
+    # - **Name precedence** – Templates refer to types by name. A member account might have its own
+    # private type with the same name. A public or Amazon Web Services type might also share the name.
+    # In either case, CloudFormation uses that type instead of the shared type. To prevent this, deny
+    # `cloudformation:RegisterType` for those accounts. Use IAM policies or service control policies
+    # (SCPs).
+    #
+    # - **Monitoring** – CloudFormation records `PutTypePolicy` and `DeleteTypePolicy` calls as events
+    # in CloudTrail. These events appear in the management account. Watch them. They track which
+    # accounts can use your types.
+    #
+    # To view a type policy, use GetTypePolicy. To stop sharing a type, use DeleteTypePolicy.
+    #
+    # Type policies aren't supported in the Amazon Web Services GovCloud (US) Regions or the Amazon
+    # Web Services China Regions.
+    def put_type_policy(input : ACF::PutTypePolicyInput) : Core::ParsedResponse(ACF::PutTypePolicyOutput)
+      Log.info { "performing 'PutTypePolicy' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "PutTypePolicy")
+        form.add("Version", "2010-05-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("PutTypePolicy", body)
+      result_node = XML.parse(response.body).xpath_node("//*[local-name()='PutTypePolicyResult']").not_nil!
+      result = ACF::PutTypePolicyOutput.from_xml(result_node)
+      Core::ParsedResponse(ACF::PutTypePolicyOutput).new(response, result)
     end
 
     # Reports progress of a resource handler to CloudFormation.

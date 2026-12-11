@@ -141,6 +141,18 @@ module Amazonite::EC2
     # with this image.
     property instance_type_specification : InstanceTypeSpecification | Nil
 
+    # The organization path of the account that owns the AMI, as it was when the AMI was created, in
+    # the format of the `aws:PrincipalOrgPaths` condition key. When present, the list contains one
+    # path. Amazon EC2 records the path when the owning account creates the AMI, if the account's
+    # organization has image organization path stamping enabled in that Amazon Web Services Region.
+    # The path doesn't change if the account later moves to another organizational unit or
+    # organization, and Amazon EC2 doesn't add it to AMIs that already exist.
+    #
+    # For more information, see [Organization path on
+    # AMIs](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-organization-path.html) in the
+    # *Amazon EC2 User Guide*.
+    property owner_organization_paths : Array(OwnerOrganizationPath) | Nil
+
     # The ID of the AMI.
     property image_id : String | Nil
 
@@ -209,6 +221,7 @@ module Amazonite::EC2
       @image_watermarks : Array(ImageWatermark) | Nil = nil,
       @scan_results : ScanResults | Nil = nil,
       @instance_type_specification : InstanceTypeSpecification | Nil = nil,
+      @owner_organization_paths : Array(OwnerOrganizationPath) | Nil = nil,
       @image_id : String | Nil = nil,
       @image_location : String | Nil = nil,
       @state : ImageState | Nil = nil,
@@ -343,6 +356,10 @@ module Amazonite::EC2
         params.concat(value.to_query_params("#{prefix}InstanceTypeSpecification."))
       end
 
+      (@owner_organization_paths || [] of OwnerOrganizationPath).each_with_index(1) do |item, i|
+        params.concat(item.to_query_params("#{prefix}OwnerOrganizationPathSet.#{i}."))
+      end
+
       if value = @image_id
         params << {"#{prefix}ImageId", value}
       end
@@ -424,6 +441,7 @@ module Amazonite::EC2
         image_watermarks: node.xpath_nodes("*[local-name()='imageWatermarkSet']/*[local-name()='item']").map { |n| ImageWatermark.from_xml(n) },
         scan_results: node.xpath_node("*[local-name()='scanResults']").try { |n| ScanResults.from_xml(n) },
         instance_type_specification: node.xpath_node("*[local-name()='instanceTypeSpecification']").try { |n| InstanceTypeSpecification.from_xml(n) },
+        owner_organization_paths: node.xpath_nodes("*[local-name()='ownerOrganizationPathSet']/*[local-name()='item']").map { |n| OwnerOrganizationPath.from_xml(n) },
         image_id: Core::XMLValue.string(node.xpath_node("*[local-name()='imageId']")),
         image_location: Core::XMLValue.string(node.xpath_node("*[local-name()='imageLocation']")),
         state: (n = node.xpath_node("*[local-name()='imageState']")) ? AEC::ImageState.from_json_object_key?(n.content) : nil,
@@ -464,11 +482,15 @@ module Amazonite::EC2
         value.validate!
       end
 
+      if value = @owner_organization_paths
+        value.each(&.validate!)
+      end
+
       if value = @product_codes
         value.each(&.validate!)
       end
     end
 
-    def_equals_and_hash(@platform_details, @usage_operation, @block_device_mappings, @description, @ena_support, @hypervisor, @image_owner_alias, @name, @root_device_name, @root_device_type, @sriov_net_support, @state_reason, @tags, @virtualization_type, @boot_mode, @tpm_support, @deprecation_time, @imds_support, @source_instance_id, @deregistration_protection, @last_launched_time, @image_allowed, @source_image_id, @source_image_region, @free_tier_eligible, @public_ssm_parameter_name, @image_watermarks, @scan_results, @instance_type_specification, @image_id, @image_location, @state, @owner_id, @creation_date, @public, @product_codes, @architecture, @image_type, @kernel_id, @ramdisk_id, @platform)
+    def_equals_and_hash(@platform_details, @usage_operation, @block_device_mappings, @description, @ena_support, @hypervisor, @image_owner_alias, @name, @root_device_name, @root_device_type, @sriov_net_support, @state_reason, @tags, @virtualization_type, @boot_mode, @tpm_support, @deprecation_time, @imds_support, @source_instance_id, @deregistration_protection, @last_launched_time, @image_allowed, @source_image_id, @source_image_region, @free_tier_eligible, @public_ssm_parameter_name, @image_watermarks, @scan_results, @instance_type_specification, @owner_organization_paths, @image_id, @image_location, @state, @owner_id, @creation_date, @public, @product_codes, @architecture, @image_type, @kernel_id, @ramdisk_id, @platform)
   end
 end

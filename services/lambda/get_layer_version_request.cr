@@ -4,7 +4,8 @@ module Amazonite::Lambda
   class GetLayerVersionRequest
     include JSON::Serializable
 
-    # The name or Amazon Resource Name (ARN) of the layer.
+    # The name or Amazon Resource Name (ARN) of the layer. If you specify only the layer name, it is
+    # limited to 140 characters in length.
     @[JSON::Field(key: "LayerName", ignore: true)]
     property layer_name : String = ""
 

@@ -8279,6 +8279,13 @@ module Amazonite::EC2
     # - **Application status checks** - Amazon EC2 reports application-level health status for
     # instances, indicating whether applications running on the instance are functioning properly.
     #
+    # - **Performance status checks** - Amazon EC2 monitors for hardware issues that affect the
+    # performance of accelerated computing instances without making the instance unreachable.
+    # Performance status checks run only on supported accelerated instance types. For more
+    # information, see [Status checks for your
+    # instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/monitoring-system-instance-status-check.html)
+    # in the *Amazon EC2 User Guide*.
+    #
     # - **Scheduled events** - Amazon EC2 can schedule events (such as reboot, stop, or terminate) for
     # your instances related to hardware issues, software updates, or system maintenance. For more
     # information, see [Scheduled events for your
@@ -11214,6 +11221,58 @@ module Amazonite::EC2
       Core::ParsedResponse(AEC::DisableAwsNetworkPerformanceMetricSubscriptionResult).new(response, result)
     end
 
+    # Disables the specified feature of the Amazon EC2 integration with Amazon Web Services
+    # Organizations for your organization in the specified Amazon Web Services Region. Call this
+    # operation from the management account or the delegated administrator for Amazon EC2.
+    #
+    # Disabling image organization path stamping stops Amazon EC2 from recording the organization path
+    # on new AMIs. AMIs that already have an organization path keep it.
+    #
+    # For more information, see [Manage image organization path
+    # stamping](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-organizations-enable.html#ec2-organizations-manage-features)
+    # in the *Amazon EC2 User Guide*.
+    def disable_aws_organizations_feature(input : AEC::DisableAwsOrganizationsFeatureRequest) : Core::ParsedResponse(AEC::DisableAwsOrganizationsFeatureResult)
+      Log.info { "performing 'DisableAwsOrganizationsFeature' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DisableAwsOrganizationsFeature")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DisableAwsOrganizationsFeature", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DisableAwsOrganizationsFeatureResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DisableAwsOrganizationsFeatureResult).new(response, result)
+    end
+
+    # Disables the Amazon EC2 integration with Amazon Web Services Organizations for your organization
+    # in the specified Amazon Web Services Region. Call this operation from the management account.
+    # You must first disable every feature of the integration with
+    # [DisableAwsOrganizationsFeature](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DisableAwsOrganizationsFeature.html).
+    # While any feature is enabled, this operation returns `OperationNotPermitted`.
+    #
+    # After you turn off the integration, Amazon EC2 no longer reads your organization's structure in
+    # that Region. AMIs that already have an organization path keep it.
+    #
+    # For more information, see [Turn off the
+    # integration](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-organizations-enable.html#ec2-organizations-disable)
+    # in the *Amazon EC2 User Guide*.
+    def disable_aws_organizations_management(input : AEC::DisableAwsOrganizationsManagementRequest) : Core::ParsedResponse(AEC::DisableAwsOrganizationsManagementResult)
+      Log.info { "performing 'DisableAwsOrganizationsManagement' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "DisableAwsOrganizationsManagement")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("DisableAwsOrganizationsManagement", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::DisableAwsOrganizationsManagementResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::DisableAwsOrganizationsManagementResult).new(response, result)
+    end
+
     # Disables EC2 Capacity Manager for your account. This stops data ingestion and removes access to
     # capacity analytics and optimization recommendations. Previously collected data is retained but
     # no new data will be processed.
@@ -12132,6 +12191,62 @@ module Amazonite::EC2
       Core::ParsedResponse(AEC::EnableAwsNetworkPerformanceMetricSubscriptionResult).new(response, result)
     end
 
+    # Enables the specified feature of the Amazon EC2 integration with Amazon Web Services
+    # Organizations for your organization in the specified Amazon Web Services Region. Feature
+    # enablement is per Region, so enable the feature in each Region where you want it to apply. Call
+    # this operation from the management account or the delegated administrator for Amazon EC2. You
+    # must first turn on the integration with
+    # [EnableAwsOrganizationsManagement](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_EnableAwsOrganizationsManagement.html).
+    #
+    # After you enable image organization path stamping, you can see the organization path of the
+    # owning account on AMIs that accounts in your organization create in that Region.
+    #
+    # For more information, see [Manage image organization path
+    # stamping](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-organizations-enable.html#ec2-organizations-manage-features)
+    # in the *Amazon EC2 User Guide*.
+    def enable_aws_organizations_feature(input : AEC::EnableAwsOrganizationsFeatureRequest) : Core::ParsedResponse(AEC::EnableAwsOrganizationsFeatureResult)
+      Log.info { "performing 'EnableAwsOrganizationsFeature' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "EnableAwsOrganizationsFeature")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("EnableAwsOrganizationsFeature", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::EnableAwsOrganizationsFeatureResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::EnableAwsOrganizationsFeatureResult).new(response, result)
+    end
+
+    # Enables the Amazon EC2 integration with Amazon Web Services Organizations for your organization
+    # in the specified Amazon Web Services Region. Call this operation from the management account,
+    # after you enable trusted access for the service principal `organizations.ec2.amazonaws.com` in
+    # Amazon Web Services Organizations.
+    #
+    # This operation creates the service-linked role `AWSServiceRoleForEC2Organizations` in the
+    # management account if it doesn't exist yet. No feature is enabled by default. To enable image
+    # organization path stamping in the same call, pass `image-organization-path-stamping` in the
+    # `Features` parameter.
+    #
+    # For more information, see [Set up the Amazon EC2 integration with Amazon Web Services
+    # Organizations](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-organizations-enable.html)
+    # in the *Amazon EC2 User Guide*.
+    def enable_aws_organizations_management(input : AEC::EnableAwsOrganizationsManagementRequest) : Core::ParsedResponse(AEC::EnableAwsOrganizationsManagementResult)
+      Log.info { "performing 'EnableAwsOrganizationsManagement' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "EnableAwsOrganizationsManagement")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("EnableAwsOrganizationsManagement", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::EnableAwsOrganizationsManagementResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::EnableAwsOrganizationsManagementResult).new(response, result)
+    end
+
     # Enables EC2 Capacity Manager for your account. This starts data ingestion for your EC2 capacity
     # usage across On-Demand, Spot, and Capacity Reservations. Initial data processing may take
     # several hours to complete.
@@ -12815,6 +12930,28 @@ module Amazonite::EC2
       result_node = XML.parse(response.body).root.not_nil!
       result = AEC::GetAwsNetworkPerformanceDataResult.from_xml(result_node)
       Core::ParsedResponse(AEC::GetAwsNetworkPerformanceDataResult).new(response, result)
+    end
+
+    # Gets the state of the specified feature of the Amazon EC2 integration with Amazon Web Services
+    # Organizations for your organization in the specified Amazon Web Services Region. Call this
+    # operation from the management account or the delegated administrator for Amazon EC2.
+    #
+    # For more information, see [Manage image organization path
+    # stamping](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-organizations-enable.html#ec2-organizations-manage-features)
+    # in the *Amazon EC2 User Guide*.
+    def get_aws_organizations_feature_state(input : AEC::GetAwsOrganizationsFeatureStateRequest) : Core::ParsedResponse(AEC::GetAwsOrganizationsFeatureStateResult)
+      Log.info { "performing 'GetAwsOrganizationsFeatureState' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "GetAwsOrganizationsFeatureState")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("GetAwsOrganizationsFeatureState", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::GetAwsOrganizationsFeatureStateResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::GetAwsOrganizationsFeatureStateResult).new(response, result)
     end
 
     # Retrieves the current configuration and status of EC2 Capacity Manager for your account,
@@ -16700,7 +16837,7 @@ module Amazonite::EC2
     # You must ensure that the address range is registered to you and that you created an RPKI ROA to
     # authorize Amazon ASNs 16509 and 14618 to advertise the address range. For the Amazon Web
     # Services GovCloud (US) Regions, authorize only ASN 8987. For the Amazon Web Services European
-    # Sovereign Cloud, authorize ASNs 16509 and 214101. For more information, see [Bring your own IP
+    # Sovereign Cloud, authorize only ASN 214101. For more information, see [Bring your own IP
     # addresses (BYOIP)](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-byoip.html) in the
     # *Amazon EC2 User Guide*.
     #

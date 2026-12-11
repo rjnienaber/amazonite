@@ -138,9 +138,9 @@ module Amazonite::Lambda
       Core::ParsedResponse(AL::ListFunctionEventInvokeConfigsResponse).new(response)
     end
 
-    # Returns a function, event source mapping, or code signing configuration's
-    # [tags](https://docs.aws.amazon.com/lambda/latest/dg/tagging.html). You can also view function
-    # tags with GetFunction.
+    # Returns the [tags](https://docs.aws.amazon.com/lambda/latest/dg/tagging.html) of a function,
+    # event source mapping, code signing configuration, capacity provider, network connector,
+    # customer-managed runtime, or layer. You can also view function tags with GetFunction.
     def list_tags(input : AL::ListTagsRequest) : Core::ParsedResponse(AL::ListTagsResponse)
       Log.info { "performing 'ListTags' operation" }
       input.validate! if config.validate_input?
@@ -238,7 +238,8 @@ module Amazonite::Lambda
     end
 
     # Adds [tags](https://docs.aws.amazon.com/lambda/latest/dg/tagging.html) to a function, event
-    # source mapping, or code signing configuration.
+    # source mapping, code signing configuration, capacity provider, network connector,
+    # customer-managed runtime, or layer.
     def tag_resource(input : AL::TagResourceRequest) : Core::Response
       Log.info { "performing 'TagResource' operation" }
       input.validate! if config.validate_input?
@@ -249,7 +250,8 @@ module Amazonite::Lambda
     end
 
     # Removes [tags](https://docs.aws.amazon.com/lambda/latest/dg/tagging.html) from a function, event
-    # source mapping, or code signing configuration.
+    # source mapping, code signing configuration, capacity provider, network connector,
+    # customer-managed runtime, or layer.
     def untag_resource(input : AL::UntagResourceRequest) : Core::Response
       Log.info { "performing 'UntagResource' operation" }
       input.validate! if config.validate_input?
@@ -1574,6 +1576,73 @@ module Amazonite::Lambda
       Core::ParsedResponse(AL::FunctionConfiguration).new(response)
     end
 
+    # Creates an [Lambda
+    # layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html) resource. You can
+    # add a description and tags to the layer. You can use tags with attribute-based access control
+    # (ABAC) to control access to the layer and its versions. For more information, see [Define
+    # permissions based on attributes with ABAC
+    # authorization](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html).
+    # To add a version to the layer, use PublishLayerVersion.
+    #
+    # The layer's `State` is `Pending` until the layer is ready. Use GetLayer to check when the
+    # `State` is `Active`.
+    def create_layer(input : AL::CreateLayerRequest) : Core::ParsedResponse(AL::CreateLayerResponse)
+      Log.info { "performing 'CreateLayer' operation" }
+      input.validate! if config.validate_input?
+      path = "/2018-10-31/layers"
+      headers = HTTP::Headers.new
+      response = rest_request("CreateLayer", "POST", path, headers, input.to_json)
+      Core::ParsedResponse(AL::CreateLayerResponse).new(response)
+    end
+
+    # Gets information about an [Lambda
+    # layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html) resource,
+    # including its state and description. To get information about a version of the layer, use
+    # GetLayerVersion.
+    #
+    # If the layer name has versions but no layer resource, GetLayer returns
+    # `ResourceNotFoundException`. To get information about those versions, use ListLayerVersions and
+    # GetLayerVersion.
+    def get_layer(input : AL::GetLayerRequest) : Core::ParsedResponse(AL::GetLayerResponse)
+      Log.info { "performing 'GetLayer' operation" }
+      input.validate! if config.validate_input?
+      path = "/2018-10-31/layers/#{URI.encode_path_segment(input.layer_name)}"
+      headers = HTTP::Headers.new
+      response = rest_request("GetLayer", "GET", path, headers, nil)
+      Core::ParsedResponse(AL::GetLayerResponse).new(response)
+    end
+
+    # Updates the description of an [Lambda
+    # layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html) resource. The
+    # layer must be in the `Active` state. To change the layer's tags, use TagResource.
+    #
+    # The layer's `LastUpdateStatus` is `InProgress` until the update finishes. Use GetLayer to check
+    # when the `LastUpdateStatus` is `Successful`.
+    def update_layer(input : AL::UpdateLayerRequest) : Core::ParsedResponse(AL::UpdateLayerResponse)
+      Log.info { "performing 'UpdateLayer' operation" }
+      input.validate! if config.validate_input?
+      path = "/2018-10-31/layers/#{URI.encode_path_segment(input.layer_name)}"
+      headers = HTTP::Headers.new
+      response = rest_request("UpdateLayer", "PUT", path, headers, input.to_json)
+      Core::ParsedResponse(AL::UpdateLayerResponse).new(response)
+    end
+
+    # Deletes an [Lambda
+    # layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html) resource and all
+    # of its versions. Lambda also deletes the permissions of each version and the tags of the layer.
+    #
+    # The layer enters the `Deleting` state and might not be deleted immediately. You can't recover a
+    # deleted layer. If the layer name has versions but no layer resource, `DeleteLayer` returns
+    # `ResourceNotFoundException`.
+    def delete_layer(input : AL::DeleteLayerRequest) : Core::ParsedResponse(AL::DeleteLayerResponse)
+      Log.info { "performing 'DeleteLayer' operation" }
+      input.validate! if config.validate_input?
+      path = "/2018-10-31/layers/#{URI.encode_path_segment(input.layer_name)}"
+      headers = HTTP::Headers.new
+      response = rest_request("DeleteLayer", "DELETE", path, headers, nil)
+      Core::ParsedResponse(AL::DeleteLayerResponse).new(response)
+    end
+
     # Lists [Lambda layers](https://docs.aws.amazon.com/lambda/latest/dg/invocation-layers.html) and
     # shows information about the latest version of each. Specify a [runtime
     # identifier](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html) to list only
@@ -1596,6 +1665,9 @@ module Amazonite::Lambda
         end
         if value = input.max_items.try(&.to_s)
           form.add("MaxItems", value)
+        end
+        (input.states || [] of LayerStateFilter).each do |value|
+          form.add("States", value.to_json_object_key)
         end
       end
       path = "#{path}?#{query}" unless query.empty?

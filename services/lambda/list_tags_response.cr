@@ -2,7 +2,7 @@ module Amazonite::Lambda
   class ListTagsResponse
     include JSON::Serializable
 
-    # The function's tags.
+    # The resource's tags.
     @[JSON::Field(key: "Tags")]
     property tags : Hash(String, String) | Nil
 

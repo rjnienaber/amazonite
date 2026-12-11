@@ -147,6 +147,9 @@ module Amazonite::EC2
     # Idempotency](https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html).
     property client_token : String | Nil
 
+    # Reserved for future use.
+    property volume_placement : VolumePlacement | Nil
+
     # Specifies the Amazon EBS Provisioned Rate for Volume Initialization (volume initialization
     # rate), in MiB/s, at which to download the snapshot blocks from Amazon S3 to the volume. This is
     # also known as *volume initialization*. Specifying a volume initialization rate ensures that the
@@ -214,6 +217,7 @@ module Amazonite::EC2
       @multi_attach_enabled : Bool | Nil = nil,
       @throughput : Int32 | Nil = nil,
       @client_token : String | Nil = nil,
+      @volume_placement : VolumePlacement | Nil = nil,
       @volume_initialization_rate : Int32 | Nil = nil,
       @operator : OperatorRequest | Nil = nil,
       @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfigurationRequest | Nil = nil,
@@ -277,6 +281,10 @@ module Amazonite::EC2
         params << {"#{prefix}ClientToken", value}
       end
 
+      if value = @volume_placement
+        params.concat(value.to_query_params("#{prefix}VolumePlacement."))
+      end
+
       if value = @volume_initialization_rate
         params << {"#{prefix}VolumeInitializationRate", value.to_s}
       end
@@ -314,6 +322,7 @@ module Amazonite::EC2
         multi_attach_enabled: Core::XMLValue.bool(node.xpath_node("*[local-name()='MultiAttachEnabled']")),
         throughput: Core::XMLValue.i32(node.xpath_node("*[local-name()='Throughput']")),
         client_token: Core::XMLValue.string(node.xpath_node("*[local-name()='ClientToken']")),
+        volume_placement: node.xpath_node("*[local-name()='VolumePlacement']").try { |n| VolumePlacement.from_xml(n) },
         volume_initialization_rate: Core::XMLValue.i32(node.xpath_node("*[local-name()='VolumeInitializationRate']")),
         operator: node.xpath_node("*[local-name()='Operator']").try { |n| OperatorRequest.from_xml(n) },
         multi_availability_zone_configuration: node.xpath_node("*[local-name()='MultiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfigurationRequest.from_xml(n) },
@@ -327,6 +336,10 @@ module Amazonite::EC2
         value.each(&.validate!)
       end
 
+      if value = @volume_placement
+        value.validate!
+      end
+
       if value = @operator
         value.validate!
       end
@@ -336,6 +349,6 @@ module Amazonite::EC2
       end
     end
 
-    def_equals_and_hash(@availability_zone, @availability_zone_id, @encrypted, @iops, @kms_key_id, @outpost_arn, @size, @snapshot_id, @volume_type, @tag_specifications, @multi_attach_enabled, @throughput, @client_token, @volume_initialization_rate, @operator, @multi_availability_zone_configuration, @trim_on_attach, @dry_run)
+    def_equals_and_hash(@availability_zone, @availability_zone_id, @encrypted, @iops, @kms_key_id, @outpost_arn, @size, @snapshot_id, @volume_type, @tag_specifications, @multi_attach_enabled, @throughput, @client_token, @volume_placement, @volume_initialization_rate, @operator, @multi_availability_zone_configuration, @trim_on_attach, @dry_run)
   end
 end

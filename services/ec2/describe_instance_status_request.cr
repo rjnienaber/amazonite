@@ -82,6 +82,15 @@ module Amazonite::EC2
     #
     # - `application-status.status` - The application status of the instance (`ok` | `impaired` |
     # `initializing` | `insufficient-data` | `not-applicable`).
+    #
+    # - `performance-status.status` - The performance status of the instance (`ok` | `impaired` |
+    # `initializing` | `insufficient-data` | `not-applicable`).
+    #
+    # - `performance-status.impaired-since` - The date and time when the performance status became
+    # impaired (for example, `2014-09-15T17:15:20.000Z`).
+    #
+    # - `performance-status.remediation` - The recommended action to remediate the impaired instance,
+    # if one is available (for example, `reboot`).
     property filters : Array(Filter) | Nil
 
     # When `true`, includes the health status for all instances. When `false`, includes the health

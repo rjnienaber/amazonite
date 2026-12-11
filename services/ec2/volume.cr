@@ -49,6 +49,9 @@ module Amazonite::EC2
     # value is `null`.
     property volume_initialization_rate : Int32 | Nil
 
+    # Reserved for future use.
+    property volume_placement : VolumePlacementResponse | Nil
+
     # The Amazon Resource Name (ARN) of the volume.
     property volume_arn : String | Nil
 
@@ -118,6 +121,7 @@ module Amazonite::EC2
       @sse_type : SSEType | Nil = nil,
       @operator : OperatorResponse | Nil = nil,
       @volume_initialization_rate : Int32 | Nil = nil,
+      @volume_placement : VolumePlacementResponse | Nil = nil,
       @volume_arn : String | Nil = nil,
       @owner_id : String | Nil = nil,
       @multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil = nil,
@@ -183,6 +187,10 @@ module Amazonite::EC2
 
       if value = @volume_initialization_rate
         params << {"#{prefix}VolumeInitializationRate", value.to_s}
+      end
+
+      if value = @volume_placement
+        params.concat(value.to_query_params("#{prefix}VolumePlacement."))
       end
 
       if value = @volume_arn
@@ -253,6 +261,7 @@ module Amazonite::EC2
         sse_type: (n = node.xpath_node("*[local-name()='sseType']")) ? AEC::SSEType.from_json_object_key?(n.content) : nil,
         operator: node.xpath_node("*[local-name()='operator']").try { |n| OperatorResponse.from_xml(n) },
         volume_initialization_rate: Core::XMLValue.i32(node.xpath_node("*[local-name()='volumeInitializationRate']")),
+        volume_placement: node.xpath_node("*[local-name()='volumePlacement']").try { |n| VolumePlacementResponse.from_xml(n) },
         volume_arn: Core::XMLValue.string(node.xpath_node("*[local-name()='volumeArn']")),
         owner_id: Core::XMLValue.string(node.xpath_node("*[local-name()='ownerId']")),
         multi_availability_zone_configuration: node.xpath_node("*[local-name()='multiAvailabilityZoneConfiguration']").try { |n| MultiAvailabilityZoneVolumeConfiguration.from_xml(n) },
@@ -278,6 +287,10 @@ module Amazonite::EC2
         value.validate!
       end
 
+      if value = @volume_placement
+        value.validate!
+      end
+
       if value = @multi_availability_zone_configuration
         value.validate!
       end
@@ -287,6 +300,6 @@ module Amazonite::EC2
       end
     end
 
-    def_equals_and_hash(@availability_zone_id, @outpost_arn, @source_volume_id, @iops, @tags, @volume_type, @fast_restored, @multi_attach_enabled, @throughput, @sse_type, @operator, @volume_initialization_rate, @volume_arn, @owner_id, @multi_availability_zone_configuration, @trim_on_attach, @volume_id, @size, @snapshot_id, @availability_zone, @state, @create_time, @attachments, @encrypted, @kms_key_id)
+    def_equals_and_hash(@availability_zone_id, @outpost_arn, @source_volume_id, @iops, @tags, @volume_type, @fast_restored, @multi_attach_enabled, @throughput, @sse_type, @operator, @volume_initialization_rate, @volume_placement, @volume_arn, @owner_id, @multi_availability_zone_configuration, @trim_on_attach, @volume_id, @size, @snapshot_id, @availability_zone, @state, @create_time, @attachments, @encrypted, @kms_key_id)
   end
 end

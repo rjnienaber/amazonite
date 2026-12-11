@@ -22,6 +22,13 @@ module Amazonite::EC2
     # - 12-digit account ID: Allow AMIs created by this account. One or more account IDs can be
     # specified.
     #
+    # - Organization path: Allow AMIs whose owning account is in the specified organization or
+    # organizational unit (OU). Use the format of the `aws:PrincipalOrgPaths` condition key, for
+    # example `o-123/*` for an organization or `o-123/r-xxx/ou-def/` for an OU. An AMI matches only if
+    # it has an organization path. For more information, see [Allow AMIs by organization
+    # path](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-organization-path.html#ami-organization-path-allowed-amis)
+    # in the *Amazon EC2 User Guide*.
+    #
     # - `none`: Allow AMIs created by your own account only.
     #
     # Maximum: 200 values

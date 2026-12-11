@@ -12,10 +12,10 @@ module Amazonite::EC2
     #
     # - `active`: The firewall inspects traffic for the VPC.
     #
-    # - `disabling`: AWS is removing the firewall from the VPC.
+    # - `disabling`: Amazon Web Services is removing the firewall from the VPC.
     #
-    # - `pending`: AWS is setting up the firewall for the VPC. The firewall might not inspect traffic
-    # yet.
+    # - `pending`: Amazon Web Services is setting up the firewall for the VPC. The firewall might not
+    # inspect traffic yet.
     property firewall_onboarding_status : FirewallOnboardingStatus | Nil
 
     # The mode of the firewall. Possible values:

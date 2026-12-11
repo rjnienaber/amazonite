@@ -88,6 +88,12 @@ module Amazonite::CloudFormation
   class TypeNotFoundException < Core::ResponseException
   end
 
+  class TypePolicyNotFoundException < Core::ResponseException
+  end
+
+  class ValidationException < Core::ResponseException
+  end
+
   class ExceptionFactory < Core::QueryResponseExceptionFactory
     def create(exception_type, http, message, code) : Core::ResponseException | Nil
       case exception_type
@@ -120,6 +126,8 @@ module Amazonite::CloudFormation
       when "TokenAlreadyExistsException"        then TokenAlreadyExistsException.new(http, message, code)
       when "TypeConfigurationNotFoundException" then TypeConfigurationNotFoundException.new(http, message, code)
       when "TypeNotFoundException"              then TypeNotFoundException.new(http, message, code)
+      when "TypePolicyNotFoundException"        then TypePolicyNotFoundException.new(http, message, code)
+      when "ValidationException"                then ValidationException.new(http, message, code)
       end
     end
   end

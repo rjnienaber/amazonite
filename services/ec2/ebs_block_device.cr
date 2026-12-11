@@ -189,6 +189,9 @@ module Amazonite::EC2
     # index is 0.
     property ebs_card_index : Int32 | Nil
 
+    # Reserved for future use.
+    property volume_placement : VolumePlacement | Nil
+
     def initialize(
       @delete_on_termination : Bool | Nil = nil,
       @iops : Int32 | Nil = nil,
@@ -204,6 +207,7 @@ module Amazonite::EC2
       @volume_initialization_rate : Int32 | Nil = nil,
       @availability_zone_id : String | Nil = nil,
       @ebs_card_index : Int32 | Nil = nil,
+      @volume_placement : VolumePlacement | Nil = nil,
     )
     end
 
@@ -265,6 +269,10 @@ module Amazonite::EC2
       if value = @ebs_card_index
         params << {"#{prefix}EbsCardIndex", value.to_s}
       end
+
+      if value = @volume_placement
+        params.concat(value.to_query_params("#{prefix}VolumePlacement."))
+      end
       params
     end
 
@@ -284,6 +292,7 @@ module Amazonite::EC2
         volume_initialization_rate: Core::XMLValue.i32(node.xpath_node("*[local-name()='VolumeInitializationRate']")),
         availability_zone_id: Core::XMLValue.string(node.xpath_node("*[local-name()='AvailabilityZoneId']")),
         ebs_card_index: Core::XMLValue.i32(node.xpath_node("*[local-name()='EbsCardIndex']")),
+        volume_placement: node.xpath_node("*[local-name()='VolumePlacement']").try { |n| VolumePlacement.from_xml(n) },
       )
     end
 
@@ -291,8 +300,12 @@ module Amazonite::EC2
       if value = @multi_availability_zone_configuration
         value.validate!
       end
+
+      if value = @volume_placement
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@delete_on_termination, @iops, @snapshot_id, @volume_size, @volume_type, @kms_key_id, @throughput, @outpost_arn, @availability_zone, @multi_availability_zone_configuration, @encrypted, @volume_initialization_rate, @availability_zone_id, @ebs_card_index)
+    def_equals_and_hash(@delete_on_termination, @iops, @snapshot_id, @volume_size, @volume_type, @kms_key_id, @throughput, @outpost_arn, @availability_zone, @multi_availability_zone_configuration, @encrypted, @volume_initialization_rate, @availability_zone_id, @ebs_card_index, @volume_placement)
   end
 end

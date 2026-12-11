@@ -32,8 +32,7 @@ module Amazonite::EC2
     # index is 0.
     property ebs_card_index : Int32 | Nil
 
-    # The Multi-Availability Zone configuration of the volume. Returned only for Multi-Availability
-    # Zone volumes.
+    # Reserved for future use.
     property multi_availability_zone_configuration : MultiAvailabilityZoneVolumeConfiguration | Nil
 
     # A read-only value that indicates whether the volume is reporting TRIM support to the operating

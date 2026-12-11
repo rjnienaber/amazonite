@@ -28,11 +28,18 @@ module Amazonite::Lambda
     @[JSON::Field(key: "MaxItems", ignore: true)]
     property max_items : Int32 | Nil
 
+    # Filters the list by layer state. Use `None` to list only layers that have versions but no layer
+    # resource. If you don't specify a state, the list includes every layer, including layers that
+    # have versions but no layer resource.
+    @[JSON::Field(key: "States", converter: Core::ArrayConverter(AL::LayerStateFilter), ignore: true)]
+    property states : Array(LayerStateFilter) | Nil
+
     def initialize(
       @compatible_architecture : Architecture | Nil = nil,
       @compatible_runtime : Runtime | Nil = nil,
       @marker : String | Nil = nil,
       @max_items : Int32 | Nil = nil,
+      @states : Array(LayerStateFilter) | Nil = nil,
     )
     end
 
@@ -41,8 +48,13 @@ module Amazonite::Lambda
         raise Core::ValidationError.new("MaxItems value must be >= 1") if value < 1
         raise Core::ValidationError.new("MaxItems value must be <= 50") if value > 50
       end
+
+      if value = @states
+        raise Core::ValidationError.new("States must have at least 1 item(s)") if value.size < 1
+        raise Core::ValidationError.new("States must have at most 5 item(s)") if value.size > 5
+      end
     end
 
-    def_equals_and_hash(@compatible_architecture, @compatible_runtime, @marker, @max_items)
+    def_equals_and_hash(@compatible_architecture, @compatible_runtime, @marker, @max_items, @states)
   end
 end
