@@ -18,6 +18,15 @@ module Amazonite::EC2
     # The ARN of the security group.
     property security_group_arn : String | Nil
 
+    # The maximum number of inbound or outbound rules for the security group.
+    property max_rules : Int32 | Nil
+
+    # The status of the most recent update to `MaxRules` for the security group. This information is
+    # present while an update is in progress and for a limited time after it completes or fails.
+    # Setting `MaxRules` when you create a security group also counts as an update. To find the
+    # current value, check `maxRules`.
+    property max_rules_update : MaxRulesUpdate | Nil
+
     # The Amazon Web Services account ID of the owner of the security group.
     property owner_id : String | Nil
 
@@ -36,6 +45,8 @@ module Amazonite::EC2
       @tags : Array(Tag) | Nil = nil,
       @vpc_id : String | Nil = nil,
       @security_group_arn : String | Nil = nil,
+      @max_rules : Int32 | Nil = nil,
+      @max_rules_update : MaxRulesUpdate | Nil = nil,
       @owner_id : String | Nil = nil,
       @group_name : String | Nil = nil,
       @description : String | Nil = nil,
@@ -66,6 +77,14 @@ module Amazonite::EC2
         params << {"#{prefix}SecurityGroupArn", value}
       end
 
+      if value = @max_rules
+        params << {"#{prefix}MaxRules", value.to_s}
+      end
+
+      if value = @max_rules_update
+        params.concat(value.to_query_params("#{prefix}MaxRulesUpdate."))
+      end
+
       if value = @owner_id
         params << {"#{prefix}OwnerId", value}
       end
@@ -91,6 +110,8 @@ module Amazonite::EC2
         tags: node.xpath_nodes("*[local-name()='tagSet']/*[local-name()='item']").map { |n| Tag.from_xml(n) },
         vpc_id: Core::XMLValue.string(node.xpath_node("*[local-name()='vpcId']")),
         security_group_arn: Core::XMLValue.string(node.xpath_node("*[local-name()='securityGroupArn']")),
+        max_rules: Core::XMLValue.i32(node.xpath_node("*[local-name()='maxRules']")),
+        max_rules_update: node.xpath_node("*[local-name()='maxRulesUpdate']").try { |n| MaxRulesUpdate.from_xml(n) },
         owner_id: Core::XMLValue.string(node.xpath_node("*[local-name()='ownerId']")),
         group_name: Core::XMLValue.string(node.xpath_node("*[local-name()='groupName']")),
         description: Core::XMLValue.string(node.xpath_node("*[local-name()='groupDescription']")),
@@ -107,11 +128,15 @@ module Amazonite::EC2
         value.each(&.validate!)
       end
 
+      if value = @max_rules_update
+        value.validate!
+      end
+
       if value = @ip_permissions
         value.each(&.validate!)
       end
     end
 
-    def_equals_and_hash(@group_id, @ip_permissions_egress, @tags, @vpc_id, @security_group_arn, @owner_id, @group_name, @description, @ip_permissions)
+    def_equals_and_hash(@group_id, @ip_permissions_egress, @tags, @vpc_id, @security_group_arn, @max_rules, @max_rules_update, @owner_id, @group_name, @description, @ip_permissions)
   end
 end

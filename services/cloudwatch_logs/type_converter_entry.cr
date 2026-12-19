@@ -3,7 +3,7 @@ private alias Core = Amazonite::Core
 
 module Amazonite::CloudWatchLogs
   # This object defines one value type that will be converted using the [
-  # typeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-typeConverter)
+  # typeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Datatype.html#CloudWatch-Logs-Transformation-typeConverter)
   # processor.
   class TypeConverterEntry
     include JSON::Serializable

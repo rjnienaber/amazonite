@@ -12,13 +12,14 @@ module Amazonite::Lambda
     @[JSON::Field(key: "Architectures", converter: Core::ArrayConverter(AL::Architecture))]
     property architectures : Array(Architecture) | Nil
 
-    # A list of EC2 instance types that the capacity provider is allowed to use. If not specified, all
-    # compatible instance types are allowed.
+    # A list of EC2 instance types that the capacity provider is allowed to use. You can use wildcards
+    # to specify an instance family, for example `g6.*`. If not specified, all compatible instance
+    # types are allowed.
     @[JSON::Field(key: "AllowedInstanceTypes")]
     property allowed_instance_types : Array(String) | Nil
 
     # A list of EC2 instance types that the capacity provider should not use, even if they meet other
-    # requirements.
+    # requirements. You can use wildcards to specify an instance family, for example `g6.*`.
     @[JSON::Field(key: "ExcludedInstanceTypes")]
     property excluded_instance_types : Array(String) | Nil
 

@@ -942,6 +942,31 @@ module Amazonite::Lambda
       Core::ParsedResponse(AL::FunctionConfiguration).new(response)
     end
 
+    # Cancels a job. The job status changes to `CANCELLING`, and then to `CANCELLED`. If the job
+    # finishes before Lambda processes the cancellation, its status changes to `COMPLETED`, `FAILED`,
+    # or `TIMED_OUT` instead. Executions that the job already stopped stay stopped.
+    #
+    # If the job status is already `CANCELLING` or `CANCELLED`, this operation returns a successful
+    # response with the current status. If the job already finished with the status `COMPLETED`,
+    # `FAILED`, or `TIMED_OUT`, this operation returns a `ResourceConflictException`.
+    #
+    # For more information, see [Cancelling a
+    # job](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs.html#durable-execution-jobs-cancel).
+    def cancel_durable_execution_job(input : AL::CancelDurableExecutionJobRequest) : Core::ParsedResponse(AL::CancelDurableExecutionJobResponse)
+      Log.info { "performing 'CancelDurableExecutionJob' operation" }
+      input.validate! if config.validate_input?
+      path = "/2025-12-01/functions/#{URI.encode_path_segment(input.function_name)}/durable-execution-jobs/cancel"
+      query = URI::Params.build do |form|
+        if value = input.job_id
+          form.add("JobId", value)
+        end
+      end
+      path = "#{path}?#{query}" unless query.empty?
+      headers = HTTP::Headers.new
+      response = rest_request("CancelDurableExecutionJob", "POST", path, headers, nil)
+      Core::ParsedResponse(AL::CancelDurableExecutionJobResponse).new(response)
+    end
+
     # Creates a Lambda function URL with the specified configuration parameters. A function URL is a
     # dedicated HTTP(S) endpoint that you can use to invoke your function.
     def create_function_url_config(input : AL::CreateFunctionUrlConfigRequest) : Core::ParsedResponse(AL::CreateFunctionUrlConfigResponse)
@@ -984,6 +1009,27 @@ module Amazonite::Lambda
       headers = HTTP::Headers.new
       response = rest_request("DeleteFunctionUrlConfig", "DELETE", path, headers, nil)
       Core::Response.new(response)
+    end
+
+    # Returns details about a job, including its status. For a `StopDurableExecutionsByFunction` job,
+    # the response also includes the filters that you specified and how many executions the job has
+    # stopped. Lambda keeps a job for at least 90 days after it finishes.
+    #
+    # For more information, see [Tracking
+    # jobs](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs.html#durable-execution-jobs-track).
+    def get_durable_execution_job(input : AL::GetDurableExecutionJobRequest) : Core::ParsedResponse(AL::GetDurableExecutionJobResponse)
+      Log.info { "performing 'GetDurableExecutionJob' operation" }
+      input.validate! if config.validate_input?
+      path = "/2025-12-01/functions/#{URI.encode_path_segment(input.function_name)}/durable-execution-jobs/job"
+      query = URI::Params.build do |form|
+        if value = input.job_id
+          form.add("JobId", value)
+        end
+      end
+      path = "#{path}?#{query}" unless query.empty?
+      headers = HTTP::Headers.new
+      response = rest_request("GetDurableExecutionJob", "GET", path, headers, nil)
+      Core::ParsedResponse(AL::GetDurableExecutionJobResponse).new(response)
     end
 
     # Returns information about a Lambda Event Function or function version, with a link to download
@@ -1222,6 +1268,46 @@ module Amazonite::Lambda
       Core::ParsedResponse(AL::InvokeAsyncResponse).new(response, result)
     end
 
+    # Returns the jobs for a Lambda durable function, newest first. You can filter the results by job
+    # status, job type, and whether the job is a dry run.
+    #
+    # If you specify a version in `FunctionName` or `Qualifier`, this operation returns only the jobs
+    # that you started for that version, not jobs that cover all versions. If you don't specify a
+    # version, this operation returns every job for the function. A job that you just started might
+    # not appear right away. To get a job by ID, call `GetDurableExecutionJob`.
+    #
+    # For more information, see [Tracking
+    # jobs](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs.html#durable-execution-jobs-track).
+    def list_durable_execution_jobs(input : AL::ListDurableExecutionJobsRequest) : Core::ParsedResponse(AL::ListDurableExecutionJobsResponse)
+      Log.info { "performing 'ListDurableExecutionJobs' operation" }
+      input.validate! if config.validate_input?
+      path = "/2025-12-01/functions/#{URI.encode_path_segment(input.function_name)}/durable-execution-jobs"
+      query = URI::Params.build do |form|
+        if value = input.qualifier
+          form.add("Qualifier", value)
+        end
+        (input.job_statuses || [] of DurableExecutionJobStatus).each do |value|
+          form.add("JobStatuses", value.to_json_object_key)
+        end
+        if value = input.job_type.try(&.to_json_object_key)
+          form.add("JobType", value)
+        end
+        if value = input.dry_run.try(&.to_s)
+          form.add("DryRun", value)
+        end
+        if value = input.marker
+          form.add("Marker", value)
+        end
+        if value = input.max_items.try(&.to_s)
+          form.add("MaxItems", value)
+        end
+      end
+      path = "#{path}?#{query}" unless query.empty?
+      headers = HTTP::Headers.new
+      response = rest_request("ListDurableExecutionJobs", "GET", path, headers, nil)
+      Core::ParsedResponse(AL::ListDurableExecutionJobsResponse).new(response)
+    end
+
     # Returns a list of [durable
     # executions](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html) for a specified
     # Lambda function. You can filter the results by execution name, status, and start time range.
@@ -1347,6 +1433,48 @@ module Amazonite::Lambda
       headers = HTTP::Headers.new
       response = rest_request("PutRuntimeManagementConfig", "PUT", path, headers, input.to_json)
       Core::ParsedResponse(AL::PutRuntimeManagementConfigResponse).new(response)
+    end
+
+    # Starts a [durable execution
+    # job](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs.html) that stops the
+    # durable executions of a Lambda durable function that match the filters. Stopped executions
+    # change to `STOPPED` and can't be resumed. You get a job ID back right away. To track the job,
+    # call `GetDurableExecutionJob`, and to stop it, call `CancelDurableExecutionJob`.
+    #
+    # To use this operation, you must also have permission for `lambda:StopDurableExecution` on the
+    # function's durable executions, because the job stops each execution by calling
+    # `StopDurableExecution` as you. If a stop request is denied or fails with an error that can't be
+    # retried, the job fails, and `FailureReason` says why. Executions that the job already stopped
+    # stay stopped. For more information, see [Permissions for durable execution
+    # jobs](https://docs.aws.amazon.com/lambda/latest/dg/durable-security.html#durable-bulk-job-permissions).
+    #
+    # The job can miss an execution that changes status while the job runs, or one that started
+    # shortly before the job and isn't listed yet. If matching executions remain after the job
+    # finishes, start another job.
+    #
+    # A function version can have one active job (status `IN_PROGRESS` or `CANCELLING`), and a job
+    # that covers all versions blocks every other job for the function. A conflicting request returns
+    # a `ResourceConflictException`. An account can have up to 5 active jobs in each Amazon Web
+    # Services Region. Beyond that, this operation returns a `TooManyRequestsException` with the
+    # reason `ConcurrentJobLimitExceeded`. Wait for a job to finish, or cancel one, before you start
+    # another. For more information, see [Stop job
+    # limits](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs-stop.html#durable-execution-jobs-stop-limits).
+    #
+    # For more information, see [Stopping executions in
+    # bulk](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-jobs-stop.html).
+    def stop_durable_executions_by_function(input : AL::StopDurableExecutionsByFunctionRequest) : Core::ParsedResponse(AL::StopDurableExecutionsByFunctionResponse)
+      Log.info { "performing 'StopDurableExecutionsByFunction' operation" }
+      input.validate! if config.validate_input?
+      path = "/2025-12-01/functions/#{URI.encode_path_segment(input.function_name)}/durable-executions/stop"
+      query = URI::Params.build do |form|
+        if value = input.qualifier
+          form.add("Qualifier", value)
+        end
+      end
+      path = "#{path}?#{query}" unless query.empty?
+      headers = HTTP::Headers.new
+      response = rest_request("StopDurableExecutionsByFunction", "POST", path, headers, input.to_json)
+      Core::ParsedResponse(AL::StopDurableExecutionsByFunctionResponse).new(response)
     end
 
     # Updates the configuration for a function URL of a Lambda Event Function.
@@ -1584,6 +1712,11 @@ module Amazonite::Lambda
     # authorization](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html).
     # To add a version to the layer, use PublishLayerVersion.
     #
+    # If the layer name has versions but no layer resource, those versions become versions of the new
+    # layer. Lambda uses the layer's tags for ABAC on requests for those versions. The versions and
+    # their permissions don't change. If a layer with this name already exists, `CreateLayer` returns
+    # `ResourceConflictException`.
+    #
     # The layer's `State` is `Pending` until the layer is ready. Use GetLayer to check when the
     # `State` is `Active`.
     def create_layer(input : AL::CreateLayerRequest) : Core::ParsedResponse(AL::CreateLayerResponse)
@@ -1632,8 +1765,9 @@ module Amazonite::Lambda
     # of its versions. Lambda also deletes the permissions of each version and the tags of the layer.
     #
     # The layer enters the `Deleting` state and might not be deleted immediately. You can't recover a
-    # deleted layer. If the layer name has versions but no layer resource, `DeleteLayer` returns
-    # `ResourceNotFoundException`.
+    # deleted layer. After you delete a layer, it can take several minutes before you can create a
+    # layer with the same name. If the layer name has versions but no layer resource, `DeleteLayer`
+    # returns `ResourceNotFoundException`.
     def delete_layer(input : AL::DeleteLayerRequest) : Core::ParsedResponse(AL::DeleteLayerResponse)
       Log.info { "performing 'DeleteLayer' operation" }
       input.validate! if config.validate_input?

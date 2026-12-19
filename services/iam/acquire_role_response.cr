@@ -2,7 +2,7 @@ private alias Core = Amazonite::Core
 
 module Amazonite::Iam
   class AcquireRoleResponse
-    # A structure that contains details about the IAM role that was created.
+    # A structure that contains details about the IAM role that `AcquireRole` created or returned.
     property role : Role
 
     def initialize(

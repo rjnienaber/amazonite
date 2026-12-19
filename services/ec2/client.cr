@@ -15853,6 +15853,37 @@ module Amazonite::EC2
       Core::ParsedResponse(AEC::ModifyRouteServerResult).new(response, result)
     end
 
+    # Modifies an attribute of the specified security group. To modify the maximum number of inbound
+    # or outbound rules, specify `MaxRules`. If you don't specify an attribute, the request fails. Use
+    # `MaxRules` to set a limit for one security group that differs from your quota for inbound or
+    # outbound rules per security group. The value applies separately to IPv4 inbound, IPv4 outbound,
+    # IPv6 inbound, and IPv6 outbound rules.
+    #
+    # The update is asynchronous. The operation returns `maxRulesUpdate` with a status of
+    # `modify-in-progress`. To check the result, use DescribeSecurityGroups. The update fails if the
+    # security group has more rules than the new value, or if a network interface that uses the
+    # security group would exceed its quota for security group rules per network interface. If another
+    # update is in progress, the request fails with an `IncorrectState` error. To remove `MaxRules`,
+    # use ResetSecurityGroupAttribute.
+    #
+    # For more information about `MaxRules` and security group quotas, see [Amazon VPC
+    # quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html#vpc-limits-security-groups)
+    # in the *Amazon VPC User Guide*.
+    def modify_security_group_attribute(input : AEC::ModifySecurityGroupAttributeRequest) : Core::ParsedResponse(AEC::ModifySecurityGroupAttributeResult)
+      Log.info { "performing 'ModifySecurityGroupAttribute' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "ModifySecurityGroupAttribute")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("ModifySecurityGroupAttribute", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::ModifySecurityGroupAttributeResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::ModifySecurityGroupAttributeResult).new(response, result)
+    end
+
     # Modifies the rules of a security group.
     def modify_security_group_rules(input : AEC::ModifySecurityGroupRulesRequest) : Core::ParsedResponse(AEC::ModifySecurityGroupRulesResult)
       Log.info { "performing 'ModifySecurityGroupRules' operation" }
@@ -17815,6 +17846,33 @@ module Amazonite::EC2
       end
       response = query_request("ResetNetworkInterfaceAttribute", body)
       Core::Response.new(response)
+    end
+
+    # Resets an attribute of the specified security group to its default value. To reset `MaxRules`
+    # and use your account-level quota for inbound or outbound rules per security group, specify
+    # `maxRules` for `Attribute`.
+    #
+    # The reset is asynchronous. To check the result, use DescribeSecurityGroups. The reset fails if
+    # the security group has more rules than that quota, or if a network interface that uses the
+    # security group would exceed one of its security group quotas. If another update is in progress,
+    # the request fails with an `IncorrectState` error.
+    #
+    # For more information about `MaxRules` and security group quotas, see [Amazon VPC
+    # quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html#vpc-limits-security-groups)
+    # in the *Amazon VPC User Guide*.
+    def reset_security_group_attribute(input : AEC::ResetSecurityGroupAttributeRequest) : Core::ParsedResponse(AEC::ResetSecurityGroupAttributeResult)
+      Log.info { "performing 'ResetSecurityGroupAttribute' operation" }
+      input.validate! if config.validate_input?
+      params = input.to_query_params("")
+      body = URI::Params.build do |form|
+        form.add("Action", "ResetSecurityGroupAttribute")
+        form.add("Version", "2016-11-15")
+        params.each { |key, value| form.add(key, value) }
+      end
+      response = query_request("ResetSecurityGroupAttribute", body)
+      result_node = XML.parse(response.body).root.not_nil!
+      result = AEC::ResetSecurityGroupAttributeResult.from_xml(result_node)
+      Core::ParsedResponse(AEC::ResetSecurityGroupAttributeResult).new(response, result)
     end
 
     # Resets permission settings for the specified snapshot.

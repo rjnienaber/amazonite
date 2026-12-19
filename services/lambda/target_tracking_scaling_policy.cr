@@ -7,7 +7,10 @@ module Amazonite::Lambda
   class TargetTrackingScalingPolicy
     include JSON::Serializable
 
-    # The predefined metric type to track for scaling decisions.
+    # The predefined metric type to track for scaling decisions. Use
+    # `LambdaCapacityProviderAverageCPUUtilization` to scale on the average CPU utilization of compute
+    # instances, or `LambdaCapacityProviderAverageGPUUtilization` to scale on the average GPU
+    # utilization of GPU instances.
     @[JSON::Field(key: "PredefinedMetricType", converter: AL::CapacityProviderPredefinedMetricType)]
     property predefined_metric_type : CapacityProviderPredefinedMetricType
 

@@ -4,7 +4,7 @@ module Amazonite::CloudWatchLogs
   # Use this processor to split a field into an array of strings using a delimiting character.
   #
   # For more information about this processor including examples, see [
-  # splitString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-splitString)
+  # splitString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-splitString)
   # in the *CloudWatch Logs User Guide*.
   class SplitString
     include JSON::Serializable

@@ -8,6 +8,7 @@ module Amazonite::Lambda
     ReservedFunctionInvocationRateLimitExceeded
     CallerRateLimitExceeded
     ConcurrentSnapshotCreateLimitExceeded
+    ConcurrentJobLimitExceeded
 
     def self.to_json(e : ThrottleReason, json : JSON::Builder) : Nil
       json.string(e.to_s)
@@ -22,6 +23,7 @@ module Amazonite::Lambda
       when "ReservedFunctionInvocationRateLimitExceeded"       then AL::ThrottleReason::ReservedFunctionInvocationRateLimitExceeded
       when "CallerRateLimitExceeded"                           then AL::ThrottleReason::CallerRateLimitExceeded
       when "ConcurrentSnapshotCreateLimitExceeded"             then AL::ThrottleReason::ConcurrentSnapshotCreateLimitExceeded
+      when "ConcurrentJobLimitExceeded"                        then AL::ThrottleReason::ConcurrentJobLimitExceeded
       else
         raise Exception.new("unknown enum value for 'ThrottleReason' when deserializing from json: '#{value}'")
       end
@@ -39,6 +41,7 @@ module Amazonite::Lambda
       when "ReservedFunctionInvocationRateLimitExceeded"       then AL::ThrottleReason::ReservedFunctionInvocationRateLimitExceeded
       when "CallerRateLimitExceeded"                           then AL::ThrottleReason::CallerRateLimitExceeded
       when "ConcurrentSnapshotCreateLimitExceeded"             then AL::ThrottleReason::ConcurrentSnapshotCreateLimitExceeded
+      when "ConcurrentJobLimitExceeded"                        then AL::ThrottleReason::ConcurrentJobLimitExceeded
       else
         nil
       end

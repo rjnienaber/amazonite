@@ -4,7 +4,7 @@ module Amazonite::CloudWatchLogs
   # This processor converts a string field to uppercase.
   #
   # For more information about this processor including examples, see [
-  # upperCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-upperCaseString)
+  # upperCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-upperCaseString)
   # in the *CloudWatch Logs User Guide*.
   class UpperCaseString
     include JSON::Serializable

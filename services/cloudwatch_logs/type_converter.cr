@@ -6,7 +6,7 @@ module Amazonite::CloudWatchLogs
   # converted into one of the following datatypes: `integer`, `double`, `string` and `boolean`.
   #
   # For more information about this processor including examples, see [
-  # trimString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-trimString)
+  # typeConverter](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Datatype.html#CloudWatch-Logs-Transformation-typeConverter)
   # in the *CloudWatch Logs User Guide*.
   class TypeConverter
     include JSON::Serializable

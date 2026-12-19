@@ -6,7 +6,7 @@ module Amazonite::CloudWatchLogs
   # `@logGroupName`, `@logGroupStream`, `@accountId`, `@regionName`.
   #
   # For more information about this processor including examples, see [
-  # copyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-copyValue)
+  # copyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-copyValue)
   # in the *CloudWatch Logs User Guide*.
   class CopyValue
     include JSON::Serializable

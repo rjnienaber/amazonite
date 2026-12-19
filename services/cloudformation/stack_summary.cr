@@ -55,6 +55,10 @@ module Amazonite::CloudFormation
     # Information about the most recent operations performed on this stack.
     property last_operations : Array(OperationEntry) | Nil
 
+    # The alias that you assign to the stack, if any. You can use an alias in place of the stack name
+    # in any CloudFormation API call that accepts the `StackName` parameter.
+    property alias_name : String | Nil
+
     def initialize(
       @stack_name : String,
       @creation_time : Time,
@@ -68,6 +72,7 @@ module Amazonite::CloudFormation
       @root_id : String | Nil = nil,
       @drift_information : StackDriftInformationSummary | Nil = nil,
       @last_operations : Array(OperationEntry) | Nil = nil,
+      @alias_name : String | Nil = nil,
     )
     end
 
@@ -115,6 +120,10 @@ module Amazonite::CloudFormation
       (@last_operations || [] of OperationEntry).each_with_index(1) do |item, i|
         params.concat(item.to_query_params("#{prefix}LastOperations.member.#{i}."))
       end
+
+      if value = @alias_name
+        params << {"#{prefix}AliasName", value}
+      end
       params
     end
 
@@ -132,6 +141,7 @@ module Amazonite::CloudFormation
         root_id: Core::XMLValue.string(node.xpath_node("*[local-name()='RootId']")),
         drift_information: node.xpath_node("*[local-name()='DriftInformation']").try { |n| StackDriftInformationSummary.from_xml(n) },
         last_operations: node.xpath_nodes("*[local-name()='LastOperations']/*[local-name()='member']").map { |n| OperationEntry.from_xml(n) },
+        alias_name: Core::XMLValue.string(node.xpath_node("*[local-name()='AliasName']")),
       )
     end
 
@@ -143,8 +153,13 @@ module Amazonite::CloudFormation
       if value = @last_operations
         value.each(&.validate!)
       end
+
+      if value = @alias_name
+        raise Core::ValidationError.new("AliasName length must be >= 1") if value.size < 1
+        raise Core::ValidationError.new("AliasName length must be <= 128") if value.size > 128
+      end
     end
 
-    def_equals_and_hash(@stack_id, @stack_name, @template_description, @creation_time, @last_updated_time, @deletion_time, @stack_status, @stack_status_reason, @parent_id, @root_id, @drift_information, @last_operations)
+    def_equals_and_hash(@stack_id, @stack_name, @template_description, @creation_time, @last_updated_time, @deletion_time, @stack_status, @stack_status_reason, @parent_id, @root_id, @drift_information, @last_operations, @alias_name)
   end
 end

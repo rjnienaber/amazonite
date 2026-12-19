@@ -14,6 +14,11 @@ module Amazonite::Lambda
     @[JSON::Field(key: "TenantId")]
     property tenant_id : String | Nil
 
+    # Up to 3,583 bytes of base64-encoded data about the invoking durable function to pass to the
+    # invoked function in the context object.
+    @[JSON::Field(key: "ClientContext")]
+    property client_context : String | Nil
+
     # The X-Ray trace header to use when starting the chained invocation. This parameter is optional.
     # If you omit this value, the child invocation inherits the parent durable execution's trace
     # header.
@@ -28,6 +33,7 @@ module Amazonite::Lambda
     def initialize(
       @function_name : String,
       @tenant_id : String | Nil = nil,
+      @client_context : String | Nil = nil,
       @x_amzn_trace_id : String | Nil = nil,
     )
     end
@@ -45,12 +51,17 @@ module Amazonite::Lambda
         raise Core::ValidationError.new("TenantId does not match the required pattern") unless value.matches?(Regex.new("^[a-zA-Z0-9\\._:\\/=+\\-@ ]+$"))
       end
 
+      if value = @client_context
+        raise Core::ValidationError.new("ClientContext length must be >= 0") if value.size < 0
+        raise Core::ValidationError.new("ClientContext length must be <= 3583") if value.size > 3583
+      end
+
       if value = @x_amzn_trace_id
         raise Core::ValidationError.new("XAmznTraceId length must be >= 0") if value.size < 0
         raise Core::ValidationError.new("XAmznTraceId length must be <= 8192") if value.size > 8192
       end
     end
 
-    def_equals_and_hash(@function_name, @tenant_id, @x_amzn_trace_id)
+    def_equals_and_hash(@function_name, @tenant_id, @client_context, @x_amzn_trace_id)
   end
 end

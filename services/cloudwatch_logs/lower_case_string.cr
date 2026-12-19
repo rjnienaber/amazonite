@@ -4,7 +4,7 @@ module Amazonite::CloudWatchLogs
   # This processor converts a string to lowercase.
   #
   # For more information about this processor including examples, see [
-  # lowerCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-lowerCaseString)
+  # lowerCaseString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-lowerCaseString)
   # in the *CloudWatch Logs User Guide*.
   class LowerCaseString
     include JSON::Serializable

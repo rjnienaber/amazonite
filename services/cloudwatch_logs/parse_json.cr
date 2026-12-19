@@ -9,7 +9,7 @@ module Amazonite::CloudWatchLogs
   # processors, such as mutate processors, to these logs.
   #
   # For more information about this processor including examples, see [
-  # parseJSON](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseJSON)
+  # parseJSON](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-parseJSON)
   # in the *CloudWatch Logs User Guide*.
   class ParseJSON
     include JSON::Serializable

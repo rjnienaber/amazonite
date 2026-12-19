@@ -11,10 +11,14 @@ module Amazonite::EC2
     # The security group ARN.
     property security_group_arn : String | Nil
 
+    # The maximum number of inbound or outbound rules for the security group.
+    property max_rules : Int32 | Nil
+
     def initialize(
       @group_id : String | Nil = nil,
       @tags : Array(Tag) | Nil = nil,
       @security_group_arn : String | Nil = nil,
+      @max_rules : Int32 | Nil = nil,
     )
     end
 
@@ -32,6 +36,10 @@ module Amazonite::EC2
       if value = @security_group_arn
         params << {"#{prefix}SecurityGroupArn", value}
       end
+
+      if value = @max_rules
+        params << {"#{prefix}MaxRules", value.to_s}
+      end
       params
     end
 
@@ -40,6 +48,7 @@ module Amazonite::EC2
         group_id: Core::XMLValue.string(node.xpath_node("*[local-name()='groupId']")),
         tags: node.xpath_nodes("*[local-name()='tagSet']/*[local-name()='item']").map { |n| Tag.from_xml(n) },
         security_group_arn: Core::XMLValue.string(node.xpath_node("*[local-name()='securityGroupArn']")),
+        max_rules: Core::XMLValue.i32(node.xpath_node("*[local-name()='maxRules']")),
       )
     end
 
@@ -49,6 +58,6 @@ module Amazonite::EC2
       end
     end
 
-    def_equals_and_hash(@group_id, @tags, @security_group_arn)
+    def_equals_and_hash(@group_id, @tags, @security_group_arn, @max_rules)
   end
 end

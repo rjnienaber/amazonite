@@ -4,7 +4,7 @@ module Amazonite::CloudWatchLogs
   # This processor parses a specified field in the original log event into key-value pairs.
   #
   # For more information about this processor including examples, see [
-  # parseKeyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseKeyValue)
+  # parseKeyValue](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-parseKeyValue)
   # in the *CloudWatch Logs User Guide*.
   class ParseKeyValue
     include JSON::Serializable

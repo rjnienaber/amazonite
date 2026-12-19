@@ -21,6 +21,9 @@ module Amazonite::EC2
     # The VPC ID in which the security group was created.
     property primary_vpc_id : String | Nil
 
+    # The maximum number of inbound or outbound rules for the security group.
+    property max_rules : Int32 | Nil
+
     def initialize(
       @description : String | Nil = nil,
       @group_name : String | Nil = nil,
@@ -28,6 +31,7 @@ module Amazonite::EC2
       @group_id : String | Nil = nil,
       @tags : Array(Tag) | Nil = nil,
       @primary_vpc_id : String | Nil = nil,
+      @max_rules : Int32 | Nil = nil,
     )
     end
 
@@ -57,6 +61,10 @@ module Amazonite::EC2
       if value = @primary_vpc_id
         params << {"#{prefix}PrimaryVpcId", value}
       end
+
+      if value = @max_rules
+        params << {"#{prefix}MaxRules", value.to_s}
+      end
       params
     end
 
@@ -68,6 +76,7 @@ module Amazonite::EC2
         group_id: Core::XMLValue.string(node.xpath_node("*[local-name()='groupId']")),
         tags: node.xpath_nodes("*[local-name()='tagSet']/*[local-name()='item']").map { |n| Tag.from_xml(n) },
         primary_vpc_id: Core::XMLValue.string(node.xpath_node("*[local-name()='primaryVpcId']")),
+        max_rules: Core::XMLValue.i32(node.xpath_node("*[local-name()='maxRules']")),
       )
     end
 
@@ -77,6 +86,6 @@ module Amazonite::EC2
       end
     end
 
-    def_equals_and_hash(@description, @group_name, @owner_id, @group_id, @tags, @primary_vpc_id)
+    def_equals_and_hash(@description, @group_name, @owner_id, @group_id, @tags, @primary_vpc_id, @max_rules)
   end
 end

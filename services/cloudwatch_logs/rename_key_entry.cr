@@ -2,7 +2,7 @@ private alias Core = Amazonite::Core
 
 module Amazonite::CloudWatchLogs
   # This object defines one key that will be renamed with the [
-  # renameKey](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-renameKey)
+  # renameKey](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-renameKeys)
   # processor.
   class RenameKeyEntry
     include JSON::Serializable

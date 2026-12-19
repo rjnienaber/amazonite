@@ -17,7 +17,7 @@ module Amazonite::CloudWatchLogs
 
     # The grok pattern to match against the log event. For a list of supported grok patterns, see
     # [Supported grok
-    # patterns](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#CloudWatch-Logs-Transformation-Grok).
+    # patterns](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-Configurable.html#Grok-Patterns).
     @[JSON::Field(key: "match")]
     property match : String
 

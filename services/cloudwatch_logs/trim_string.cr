@@ -4,7 +4,7 @@ module Amazonite::CloudWatchLogs
   # Use this processor to remove leading and trailing whitespace.
   #
   # For more information about this processor including examples, see [
-  # trimString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-trimString)
+  # trimString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-trimString)
   # in the *CloudWatch Logs User Guide*.
   class TrimString
     include JSON::Serializable

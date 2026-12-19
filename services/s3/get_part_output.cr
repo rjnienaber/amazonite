@@ -99,7 +99,8 @@ module Amazonite::S3
     # this header.
     #
     # For completed multipart uploads, `GetPart` doesn't support the `GLACIER`, `DEEP_ARCHIVE`, or
-    # `INTELLIGENT_TIERING` storage classes.
+    # objects in the Archive Access tier or Deep Archive Access tier of the `INTELLIGENT_TIERING`
+    # storage classes.
     property storage_class : StorageClass | Nil
 
     property request_charged : RequestCharged | Nil

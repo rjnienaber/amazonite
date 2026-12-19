@@ -17,7 +17,8 @@ module Amazonite::CloudWatchLogs
     @[JSON::Field(key: "filterPattern")]
     property filter_pattern : String | Nil
 
-    # The Amazon Resource Name (ARN) of the destination.
+    # The Amazon Resource Name (ARN) of the destination. This is absent for subscription filters that
+    # deliver to an OTLP endpoint. For those, see `otlpDestination`.
     @[JSON::Field(key: "destinationArn")]
     property destination_arn : String | Nil
 
@@ -53,6 +54,13 @@ module Amazonite::CloudWatchLogs
     @[JSON::Field(key: "emitSystemFields")]
     property emit_system_fields : Array(String) | Nil
 
+    # The configuration of the OTLP endpoint that this subscription filter delivers log events to.
+    # This is present only for subscription filters created with `otlpDestination`. For these filters,
+    # `destinationArn`, `roleArn`, and `distribution` are absent. Secret values are never returned,
+    # only the ARNs of the secrets.
+    @[JSON::Field(key: "otlpDestination")]
+    property otlp_destination : OtlpDestinationConfiguration | Nil
+
     def initialize(
       @filter_name : String | Nil = nil,
       @log_group_name : String | Nil = nil,
@@ -64,6 +72,7 @@ module Amazonite::CloudWatchLogs
       @creation_time : Int64 | Nil = nil,
       @field_selection_criteria : String | Nil = nil,
       @emit_system_fields : Array(String) | Nil = nil,
+      @otlp_destination : OtlpDestinationConfiguration | Nil = nil,
     )
     end
 
@@ -101,8 +110,12 @@ module Amazonite::CloudWatchLogs
         raise Core::ValidationError.new("fieldSelectionCriteria length must be >= 0") if value.size < 0
         raise Core::ValidationError.new("fieldSelectionCriteria length must be <= 2000") if value.size > 2000
       end
+
+      if value = @otlp_destination
+        value.validate!
+      end
     end
 
-    def_equals_and_hash(@filter_name, @log_group_name, @filter_pattern, @destination_arn, @role_arn, @distribution, @apply_on_transformed_logs, @creation_time, @field_selection_criteria, @emit_system_fields)
+    def_equals_and_hash(@filter_name, @log_group_name, @filter_pattern, @destination_arn, @role_arn, @distribution, @apply_on_transformed_logs, @creation_time, @field_selection_criteria, @emit_system_fields, @otlp_destination)
   end
 end

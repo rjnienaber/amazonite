@@ -4,7 +4,7 @@ module Amazonite::CloudWatchLogs
   # This processor adds new key-value pairs to the log event.
   #
   # For more information about this processor including examples, see [
-  # addKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-addKeys)
+  # addKeys](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-addKeys)
   # in the *CloudWatch Logs User Guide*.
   class AddKeys
     include JSON::Serializable

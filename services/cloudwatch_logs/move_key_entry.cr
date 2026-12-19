@@ -2,7 +2,7 @@ private alias Core = Amazonite::Core
 
 module Amazonite::CloudWatchLogs
   # This object defines one key that will be moved with the [
-  # moveKey](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-moveKey)
+  # moveKey](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-JSONMutate.html#CloudWatch-Logs-Transformation-moveKeys)
   # processor.
   class MoveKeyEntry
     include JSON::Serializable

@@ -55,7 +55,8 @@ module Amazonite::Lambda
     # - **Amazon DynamoDB Streams** – Default 100. Max 10,000.
     #
     # - **Amazon Simple Queue Service** – Default 10. For standard queues the max is 10,000. For FIFO
-    # queues the max is 10.
+    # queues, the max is 10,000 if the event source mapping uses provisioned mode. Otherwise, the max
+    # is 10.
     #
     # - **Amazon Managed Streaming for Apache Kafka** – Default 100. Max 10,000.
     #
@@ -111,6 +112,9 @@ module Amazonite::Lambda
     #
     # Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set `BatchSize`
     # to a value greater than 10, you must set `MaximumBatchingWindowInSeconds` to at least 1.
+    #
+    # For Amazon SQS FIFO queues, you can set a batching window greater than 0 seconds only if the
+    # event source mapping uses provisioned mode.
     #
     # Not supported for Kafka event source mappings when `ConsumptionMode` is `Queue`.
     @[JSON::Field(key: "MaximumBatchingWindowInSeconds")]

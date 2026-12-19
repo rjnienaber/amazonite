@@ -2,7 +2,7 @@ private alias Core = Amazonite::Core
 
 module Amazonite::CloudWatchLogs
   # This object defines one log field key that will be replaced using the [
-  # substituteString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-substituteString)
+  # substituteString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-substituteString)
   # processor.
   class SubstituteStringEntry
     include JSON::Serializable

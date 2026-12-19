@@ -2,7 +2,7 @@ private alias Core = Amazonite::Core
 
 module Amazonite::CloudWatchLogs
   # This object defines one log field that will be split with the [
-  # splitString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-splitString)
+  # splitString](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-StringMutate.html#CloudWatch-Logs-Transformation-splitString)
   # processor.
   class SplitStringEntry
     include JSON::Serializable

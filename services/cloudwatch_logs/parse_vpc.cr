@@ -8,7 +8,7 @@ module Amazonite::CloudWatchLogs
   # information about custom log formats in Amazon VPC, see [
   # parseVPC](https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-records-examples.html#flow-log-example-tcp-flag)
   # For more information about this processor including examples, see [
-  # parseVPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation.html#CloudWatch-Logs-Transformation-parseVPC).
+  # parseVPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch-Logs-Transformation-BuiltIn.html#CloudWatch-Logs-Transformation-parseVPC).
   #
   # If you use this processor, it must be the first processor in your transformer.
   class ParseVPC
