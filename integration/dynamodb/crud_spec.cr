@@ -154,11 +154,7 @@ describe "DynamoDB: basic crud operations" do
   it "throws a dynamodb error" do
     item = DB::UpdateItemInput.new("notable", key, {"Rating" => DB::AttributeValueUpdate.new})
     type = AC::ValidationException
-    message = if target_aws?
-                "One or more parameter values were invalid: Only DELETE action is allowed when no attribute value is specified"
-              else
-                "AttributeUpdates PUT requires Value"
-              end
+    message = "Only DELETE action is allowed when no attribute value is specified"
 
     e = expect_raises(type, message) { client.update_item(item) }
     e.http.should_not be_nil
