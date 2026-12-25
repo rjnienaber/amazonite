@@ -80,7 +80,7 @@ module Amazonite::EC2
     #
     # Constraints: A value greater than or equal to 30.
     #
-    # Default: `30`
+    # Default: `40`
     property dpd_timeout_seconds : Int32 | Nil
 
     # The action to take after DPD timeout occurs. Specify `restart` to restart the IKE initiation.

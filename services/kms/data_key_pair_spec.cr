@@ -14,6 +14,9 @@ module Amazonite::Kms
     MlKem512
     MlKem768
     MlKem1024
+    MlDsa44
+    MlDsa65
+    MlDsa87
 
     def self.to_json(e : DataKeyPairSpec, json : JSON::Builder) : Nil
       value = case e
@@ -29,6 +32,9 @@ module Amazonite::Kms
               when AK::DataKeyPairSpec::MlKem512            then "ML_KEM_512"
               when AK::DataKeyPairSpec::MlKem768            then "ML_KEM_768"
               when AK::DataKeyPairSpec::MlKem1024           then "ML_KEM_1024"
+              when AK::DataKeyPairSpec::MlDsa44             then "ML_DSA_44"
+              when AK::DataKeyPairSpec::MlDsa65             then "ML_DSA_65"
+              when AK::DataKeyPairSpec::MlDsa87             then "ML_DSA_87"
               else
                 raise Exception.new("unknown enum value for 'DataKeyPairSpec' when serializing to json: '#{e}'")
               end
@@ -50,6 +56,9 @@ module Amazonite::Kms
       when "ML_KEM_512"            then AK::DataKeyPairSpec::MlKem512
       when "ML_KEM_768"            then AK::DataKeyPairSpec::MlKem768
       when "ML_KEM_1024"           then AK::DataKeyPairSpec::MlKem1024
+      when "ML_DSA_44"             then AK::DataKeyPairSpec::MlDsa44
+      when "ML_DSA_65"             then AK::DataKeyPairSpec::MlDsa65
+      when "ML_DSA_87"             then AK::DataKeyPairSpec::MlDsa87
       else
         raise Exception.new("unknown enum value for 'DataKeyPairSpec' when deserializing from json: '#{value}'")
       end
@@ -69,6 +78,9 @@ module Amazonite::Kms
       when AK::DataKeyPairSpec::MlKem512            then "ML_KEM_512"
       when AK::DataKeyPairSpec::MlKem768            then "ML_KEM_768"
       when AK::DataKeyPairSpec::MlKem1024           then "ML_KEM_1024"
+      when AK::DataKeyPairSpec::MlDsa44             then "ML_DSA_44"
+      when AK::DataKeyPairSpec::MlDsa65             then "ML_DSA_65"
+      when AK::DataKeyPairSpec::MlDsa87             then "ML_DSA_87"
       else
         raise Exception.new("unknown enum value for 'DataKeyPairSpec' when serializing to json: '#{self}'")
       end
@@ -88,6 +100,9 @@ module Amazonite::Kms
       when "ML_KEM_512"            then AK::DataKeyPairSpec::MlKem512
       when "ML_KEM_768"            then AK::DataKeyPairSpec::MlKem768
       when "ML_KEM_1024"           then AK::DataKeyPairSpec::MlKem1024
+      when "ML_DSA_44"             then AK::DataKeyPairSpec::MlDsa44
+      when "ML_DSA_65"             then AK::DataKeyPairSpec::MlDsa65
+      when "ML_DSA_87"             then AK::DataKeyPairSpec::MlDsa87
       else
         nil
       end

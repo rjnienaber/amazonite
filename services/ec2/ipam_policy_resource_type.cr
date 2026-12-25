@@ -8,6 +8,7 @@ module Amazonite::EC2
     Rnat
     LambdaNetworkConnector
     IgwFirewall
+    Nlb
 
     def self.to_json(e : IpamPolicyResourceType, json : JSON::Builder) : Nil
       value = case e
@@ -17,6 +18,7 @@ module Amazonite::EC2
               when AEC::IpamPolicyResourceType::Rnat                   then "rnat"
               when AEC::IpamPolicyResourceType::LambdaNetworkConnector then "lambda-network-connector"
               when AEC::IpamPolicyResourceType::IgwFirewall            then "igw-firewall"
+              when AEC::IpamPolicyResourceType::Nlb                    then "nlb"
               else
                 raise Exception.new("unknown enum value for 'IpamPolicyResourceType' when serializing to json: '#{e}'")
               end
@@ -32,6 +34,7 @@ module Amazonite::EC2
       when "rnat"                     then AEC::IpamPolicyResourceType::Rnat
       when "lambda-network-connector" then AEC::IpamPolicyResourceType::LambdaNetworkConnector
       when "igw-firewall"             then AEC::IpamPolicyResourceType::IgwFirewall
+      when "nlb"                      then AEC::IpamPolicyResourceType::Nlb
       else
         raise Exception.new("unknown enum value for 'IpamPolicyResourceType' when deserializing from json: '#{value}'")
       end
@@ -45,6 +48,7 @@ module Amazonite::EC2
       when AEC::IpamPolicyResourceType::Rnat                   then "rnat"
       when AEC::IpamPolicyResourceType::LambdaNetworkConnector then "lambda-network-connector"
       when AEC::IpamPolicyResourceType::IgwFirewall            then "igw-firewall"
+      when AEC::IpamPolicyResourceType::Nlb                    then "nlb"
       else
         raise Exception.new("unknown enum value for 'IpamPolicyResourceType' when serializing to json: '#{self}'")
       end
@@ -58,6 +62,7 @@ module Amazonite::EC2
       when "rnat"                     then AEC::IpamPolicyResourceType::Rnat
       when "lambda-network-connector" then AEC::IpamPolicyResourceType::LambdaNetworkConnector
       when "igw-firewall"             then AEC::IpamPolicyResourceType::IgwFirewall
+      when "nlb"                      then AEC::IpamPolicyResourceType::Nlb
       else
         nil
       end

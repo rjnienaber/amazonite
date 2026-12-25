@@ -154,10 +154,11 @@ module Amazonite::Kms
     # - `ECC_NIST_EDWARDS25519` (ed25519) - signing and verification only
     #
     # - **Note:** For ECC_NIST_EDWARDS25519 KMS keys, the ED25519_SHA_512 signing algorithm requires [
-    # `MessageType:RAW` ](kms/latest/APIReference/API_Sign.html#KMS-Sign-request-MessageType), while
-    # ED25519_PH_SHA_512 requires [ `MessageType:DIGEST`
-    # ](kms/latest/APIReference/API_Sign.html#KMS-Sign-request-MessageType). These message types
-    # cannot be used interchangeably.
+    # `MessageType:RAW` ](kms/latest/APIReference/API_Sign.html#KMS-Sign-request-MessageType). The
+    # ED25519_PH_SHA_512 signing algorithm accepts `MessageType:RAW` for a full message. It also
+    # accepts `MessageType:PRE_HASH` for the SHA-512 digest of a message. With `MessageType:DIGEST`,
+    # ED25519_PH_SHA_512 hashes the input again. In the China Regions, ED25519_PH_SHA_512 supports
+    # only `MessageType:DIGEST`. `RAW` and `PRE_HASH` are not available.
     #
     # - Other asymmetric elliptic curve key pairs (signing and verification)
     #

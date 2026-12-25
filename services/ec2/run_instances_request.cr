@@ -11,6 +11,9 @@ module Amazonite::EC2
 
     # The ID of the AMI. An AMI ID is required to launch an instance and must be specified here or in
     # a launch template.
+    #
+    # You can no longer use an Amazon S3-backed AMI to launch an instance, whether specified directly
+    # here or through a launch template. Use an Amazon EBS-backed AMI instead.
     property image_id : String | Nil
 
     # The instance type. For more information, see [Amazon EC2 Instance Types
@@ -127,6 +130,8 @@ module Amazonite::EC2
     # - Spot Instance requests
     #
     # - Network interfaces
+    #
+    # - Secondary interfaces
     #
     # To tag a resource after it has been created, see
     # [CreateTags](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateTags.html).

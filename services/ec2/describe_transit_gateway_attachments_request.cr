@@ -13,6 +13,9 @@ module Amazonite::EC2
     # - `association.transit-gateway-route-table-id` - The ID of the route table for the transit
     # gateway.
     #
+    # - `association.transit-gateway-policy-table-id` - The ID of the policy table for the transit
+    # gateway.
+    #
     # - `resource-id` - The ID of the resource.
     #
     # - `resource-owner-id` - The ID of the Amazon Web Services account that owns the resource.
